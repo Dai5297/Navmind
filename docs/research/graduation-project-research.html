@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>基于大模型与强化学习的移动机器人自主导航及任务规划研究 | 毕业设计项目</title>
+  <link rel="stylesheet" href="../conventions/document.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <nav aria-label="文档导航">
+      <ul class="site-nav">
+        <li><a href="../index.html">文档目录</a></li>
+        <li><a href="../conventions/index.html">文档约束</a></li>
+        <li><a href="graduation-project-research.html" aria-current="page">选题调研报告</a></li>
+      </ul>
+    </nav>
+    <p class="kicker">本科毕业设计选题调研报告</p>
+    <h1>基于大模型与强化学习的移动机器人自主导航及任务规划研究</h1>
+    <p>面向上海交通大学机械与动力工程学院机器人相关方向的本科毕业设计选题调研报告</p>
+    <dl class="doc-meta">
+      <dt>调研日期</dt>
+      <dd><time datetime="2026-12-23">2026年12月23日</time>（上海时间）</dd>
+      <dt>目标读者</dt>
+      <dd>准备以该题目参加考研复试、尤其对齐上海交通大学机械与动力工程学院（常称“机动学院”）机器人相关实验室的本科生</dd>
+    </dl>
+    <p>信息原则：教师研究方向、项目、论文以学院官网教师页、实验室主页和论文摘要为准；“与复试匹配程度”“本科可完成边界”属于推断，文中单独标明。</p>
+    <p>范围说明：本报告只做公开信息调研与选题建议，不涉及任何代码仓库的克隆或修改。</p>
+  </header>
+
+  <main id="main">
+    <nav class="toc" aria-label="本页目录">
+      <p><strong>本页目录</strong></p>
+      <ol>
+        <li><a href="#sec-0">结论先看</a></li>
+        <li><a href="#sec-1">学院名称、研究所与复试背景</a></li>
+        <li><a href="#sec-2">公开师资与实验室调研</a></li>
+        <li><a href="#sec-3">题目拆解：什么能做，什么会显得过大</a></li>
+        <li><a href="#sec-4">推荐方案</a></li>
+        <li><a href="#sec-5">备选方案：更窄、更容易做完</a></li>
+        <li><a href="#sec-6">两个方案怎么选</a></li>
+        <li><a href="#sec-7">复试可能问到的问题与回答要点</a></li>
+        <li><a href="#sec-8">资料不确定性</a></li>
+        <li><a href="#sec-9">主要来源</a></li>
+      </ol>
+    </nav>
+
+    <section id="sec-0" aria-labelledby="sec-0-title">
+      <h2 id="sec-0-title">0. 结论先看</h2>
+      <p>学院正式名称是<strong>上海交通大学机械与动力工程学院</strong>，英文官网写作 School of Mechanical Engineering。口语里的“机械学院”“机动学院”都指向同一学院，复试材料里应写全称。</p>
+      <p>与题目最贴近的公开方向，集中在机器人研究所的李潇、陈刚、董伟、熊振华、吴建华，重大装备所的齐臣坤、何俊，机电控制与物流装备所的贡亮、李彦明，智能汽车研究所的胡川、王亚飞，以及生物医学所的陈铭、元知机器人研究院的孙宇昕。他们的公开工作分别覆盖自动导航、强化学习、三维感知与运动规划、大模型导航可供性、移动操作、野外移动机器人和无人车规划。学院内部的生机电、软体手、手术机器人同样重要，但和“移动导航”的直接重合更少。</p>
+      <p>原题目按字面做成“大模型直接输出速度指令 + 从零训练端到端强化学习导航 + 开放世界任务规划”，对本科毕业设计过大。更稳妥、也更容易在复试里讲清楚的做法是分层系统：大模型只负责任务分解和目标落地，强化学习只负责局部避障或局部速度策略，全局路径、定位和安全停障交给经典规划与控制。推荐做成室内差速或全向移动机器人上的“自然语言指令 → 子目标 → 导航到达”闭环，并保留一组可复现实验数字。</p>
+      <p>2027年统考复试细则在本调研日尚未发布。下文复试形式以学院2026年3月23日发布的复试通知为参照，面试按约20分钟准备；最终以2027年通知为准。</p>
+    </section>
+
+    <section id="sec-1" aria-labelledby="sec-1-title">
+      <h2 id="sec-1-title">1. 学院名称、研究所与复试背景</h2>
+
+      <h3>1.1 名称</h3>
+      <table>
+        <caption>学院名称的不同说法</caption>
+        <thead>
+          <tr>
+            <th scope="col">说法</th>
+            <th scope="col">性质</th>
+            <th scope="col">依据</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>机械与动力工程学院</td>
+            <td>正式中文名称</td>
+            <td>学院官网页眉、页脚、教师页均使用该名称，例如 <a href="https://me.sjtu.edu.cn/">https://me.sjtu.edu.cn/</a></td>
+          </tr>
+          <tr>
+            <td>School of Mechanical Engineering</td>
+            <td>正式英文名称</td>
+            <td>英文官网 <a href="https://me.sjtu.edu.cn/en/">https://me.sjtu.edu.cn/en/</a></td>
+          </tr>
+          <tr>
+            <td>机动学院 / 机械学院</td>
+            <td>校内简称，非正式全称</td>
+            <td>研究生教学网页脚写作“上海交大机械动力学院”；董伟教师页通讯地址出现“机械学院”字样</td>
+          </tr>
+          <tr>
+            <td>机器人研究所</td>
+            <td>学院下属研究所，所长为朱向阳</td>
+            <td>朱向阳教师页 <a href="https://me.sjtu.edu.cn/teacher_directory1/zhuxiangyang.html">https://me.sjtu.edu.cn/teacher_directory1/zhuxiangyang.html</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>复试自我介绍建议使用：“报考上海交通大学机械与动力工程学院，关注机器人研究所及学院内移动机器人、导航与具身智能相关工作。”不要把自动化与感知学院的自主机器人实验室、计算机学院的 ScaleLab 说成机动学院实验室。</p>
+
+      <h3>1.2 与本题相关的学院内建制</h3>
+      <p>公开教师页显示，移动机器人、导航、强化学习并不只在机器人研究所：</p>
+      <ul>
+        <li><strong>机器人研究所</strong>：导航、运动规划、移动操作、多机器人、无人机、强化学习与具身智能的主要聚集地。</li>
+        <li><strong>重大装备设计与控制工程研究所</strong>：足式机器人、星球车导航与运动规划、强化学习运动控制。</li>
+        <li><strong>机电控制与物流装备研究所</strong>：野外与农业移动机器人、非结构环境感知与路径跟踪。</li>
+        <li><strong>智能汽车研究所</strong>：无人车感知、建图、规划、VLA 与端到端驾驶；对象偏车辆和 AGV，方法与移动机器人导航相通。</li>
+        <li><strong>生物医学制造与生命质量工程研究所</strong>：陈铭团队的神经符号具身智能，含大语言模型与符号规划、移动拆解机器人。</li>
+        <li><strong>元知机器人研究院</strong>：学校研究平台，部分教师与机动学院双聘。孙宇昕教师页写明所在系所为元知机器人研究院，工作经历写明任职于机械与动力工程学院元知机器人研究院。</li>
+        <li><strong>机电设计与知识工程研究所</strong>：胡洁团队有多模态大模型与具身智能用于人机协作的综述，主业仍是设计与知识工程。</li>
+      </ul>
+
+      <h3>1.3 复试形式：已确认与待更新</h3>
+      <p><strong>已确认（2026年复试通知，发布于2026-03-23）</strong><br>
+      来源：<a href="https://me.sjtu.edu.cn/YanJS/mainnotice/7636.html">https://me.sjtu.edu.cn/YanJS/mainnotice/7636.html</a></p>
+      <ul>
+        <li>学院为机械与动力工程学院。</li>
+        <li>机械工程、机械方向复试含笔试《控制理论基础》和面试；面试考察专业素质能力、综合素质能力。</li>
+        <li>2026年面试安排为每人20分钟。</li>
+        <li>复试满分200分（笔试100 + 面试100），复试总分低于120分不予录取。</li>
+      </ul>
+      <p><strong>已确认（2027年招生计划，学校研究生招生网，2026-10-15）</strong><br>
+      来源：<a href="https://yzb.sjtu.edu.cn/post/3808">https://yzb.sjtu.edu.cn/post/3808</a></p>
+      <p>机械与动力工程学院2027年校本部统考计划为：机械工程15、动力工程及工程热物理14、核科学与技术3、机械88、能源动力85。该表注明仅供报名参考。</p>
+      <p><strong>待更新</strong></p>
+      <p>截至2026年12月23日，学院研究生教学网通知列表中，2027年统考复试分数线与复试通知尚未出现。2026年12月初试刚结束，复试通常在次年3月。准备毕业设计陈述时，按“约20分钟面试、会被追问项目细节”来练，同时在复试前核对2027年通知。</p>
+      <p><strong>推断</strong></p>
+      <p>机动学院机器人方向面试通常会追问：你本人做了哪一块、指标怎么测、失败案例、和经典导航栈的差别、为什么用强化学习、大模型错了怎么办。项目是否“像一篇能讲完的系统”，比题目是否堆满热词更重要。</p>
+    </section>
+
+    <section id="sec-2" aria-labelledby="sec-2-title">
+      <h2 id="sec-2-title">2. 公开师资与实验室调研</h2>
+      <p>下列内容以2026年12月23日可打开的公开页面为准。招生是否已满只反映页面当时的招生说明，不代表研究方向是否匹配。</p>
+
+      <h3>2.1 与题目直接相关的教师</h3>
+
+      <h4>李潇，副教授，机器人研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/lixiao.html">https://me.sjtu.edu.cn/teacher_directory1/lixiao.html</a></li>
+        <li>公开方向：结合数据驱动与模型驱动，研究具有感知、理解、持续学习和安全执行能力的机器人系统。课题包括强化学习、模仿学习、感知规划模型压缩、场景理解、知识表征、轨迹预测与规划。应用方向明确写出移动操作、自动导航、人机交互与规划模块集成、机器人云边计算。</li>
+        <li>代表工作（页面列出）：时序逻辑引导的安全强化学习、风险感知神经导航、可解释轨迹生成等。页面注明实验室动态见其 B 站空间。</li>
+        <li>与本科毕设的公开对照：学院“校企合作毕业设计项目展”中，李潇指导的2026年项目《具身智能与数字孪生一体化平台开发》（<a href="https://me.sjtu.edu.cn/bysj/jxgc/2041.html">https://me.sjtu.edu.cn/bysj/jxgc/2041.html</a>）写明：基于 Isaac Sim 与 ROS 2 的移动操作平台，自然语言驱动的导航与抓取，导航到位误差控制在0.2 m以内，并训练、评估了视觉-语言-动作模型。这是学院本科毕设已经出现“语言 + 导航 + 移动操作”的直接证据。</li>
+        <li>2026年推免直博名单中，李潇状态为“已满”。该名单针对直博，不能直接等同于硕士招生状态。来源：<a href="https://meoa.sjtu.edu.cn/yan/zbview">https://meoa.sjtu.edu.cn/yan/zbview</a></li>
+      </ul>
+
+      <h4>陈刚，副教授，机器人研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/chengang.html">https://me.sjtu.edu.cn/teacher_directory1/chengang.html</a></li>
+        <li>个人主页：<a href="https://g-ch.github.io/">https://g-ch.github.io/</a></li>
+        <li>公开方向：具身智能与空间智能；动态、开放世界中的三维环境感知与表征、运动规划；开放世界任务执行与人机、多机协同。</li>
+        <li>页面列出的近期工作包括：开放世界物体匹配与三维场景图、占据预测与局部地图、大模型导航可供性推理。对应论文 BEACON（arXiv:2603.09961，页面写明被 IROS 2026 接收）研究语言条件的局部导航可供性：根据当前观测和开放词汇指令，在鸟瞰图上预测可通行目标，并处理遮挡。摘要见 <a href="https://arxiv.org/abs/2603.09961">https://arxiv.org/abs/2603.09961</a></li>
+        <li>更早的公开论文包括动态环境连续占据建图、风险感知无人机导航，以及导航任务仿真到现实迁移中环境表征的比较。</li>
+        <li>教师页写明“27年硕博招生已满，欢迎本科生进入课题组学习、实习”。个人主页写明其2026年7月起任机动学院机器人研究所教轨副教授。</li>
+        <li>匹配判断（推断）：若复试老师来自该方向，他们更关心空间表征、遮挡、语言如何落到可通行目标，而不是“调用一次大模型接口”。</li>
+      </ul>
+
+      <h4>董伟，长聘副教授，机器人研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/dongwei1">https://me.sjtu.edu.cn/teacher_directory1/dongwei1</a></li>
+        <li>公开方向：多模态机器人与机器人集群；主动视觉与感知；<strong>基于强化学习的机器人运动规划与控制</strong>；旋翼机器人与无人机自主检测。</li>
+        <li>项目：2025–2027年国家重点研发计划子课题“面向机器人集群协同任务规划的生成式人工智能技术研究”；多项无人机主动感知、协同规划与导航项目。</li>
+        <li>页面写明2026年学生已招满。另有页面 <code>dongwei2.html</code> 出现在直博名单链接中，本次未逐页核对两页差异。</li>
+        <li>匹配判断（推断）：强化学习用于运动规划与控制，是题目中“强化学习”最直接的学院内表述之一。其平台偏无人机和集群，本科项目若做地面移动机器人，需要说明方法可迁移，不要声称复现其无人机系统。</li>
+      </ul>
+
+      <h4>熊振华，长聘教授，机器人研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/xiongzhenhua">https://me.sjtu.edu.cn/teacher_directory1/xiongzhenhua</a></li>
+        <li>公开方向：机电运动控制、机器人技术、智能制造。</li>
+        <li>与导航、移动操作相关的公开成果：多移动操作机器人协同；基于能力地图的自主移动操作臂协调规划；多移动机器人图搜索规划；特征混合拓扑地图用于重定位与路径规划；多机器人相互定位。学院新闻还报道其团队关于辐射环境下移动机器人自主导航的论文获 IJIRA 2024 最佳论文，方法是辐射与坡度代价地图加改进 A*，以及多传感器定位与运动控制。新闻：<a href="https://me.sjtu.edu.cn/xwzx/67001.html">https://me.sjtu.edu.cn/xwzx/67001.html</a></li>
+        <li>匹配判断（推断）：该方向看重地图、定位、代价和可验证规划。纯大模型演示若没有定位误差和路径指标，说服力会下降。</li>
+      </ul>
+
+      <h4>吴建华，教授，机器人研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/wujianhua.html">https://me.sjtu.edu.cn/teacher_directory1/wujianhua.html</a></li>
+        <li>公开方向：机器人学、智能机器人与无人系统、高性能运动控制。</li>
+        <li>近期公开论文包括：移动操作臂在未知场景中的反应式无碰规划；视觉-语言监督用于人形运动强化学习；感知驱动的局部无碰运动生成。</li>
+        <li>匹配判断（推断）：适合被问到“规划和控制如何衔接”“学习策略如何接受安全约束”。</li>
+      </ul>
+
+      <h4>齐臣坤，副教授，重大装备设计与控制工程研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/qichenkun">https://me.sjtu.edu.cn/teacher_directory1/qichenkun</a></li>
+        <li>公开方向原文：足式机器人、并联机器人、运动模拟器；运动控制、导航规划、定位建图、移动操作、强化学习、模型辨识。</li>
+        <li>项目包括多足机器人自适应步态与摔倒恢复的深度强化学习、四足深度强化学习运动控制、足式电力巡检。</li>
+        <li>匹配判断（推断）：强化学习在其公开工作中首先服务于足式运动控制。地面轮式导航可以借用“学习策略 + 模型控制”的分工，但不要把四足步态学习说成自己的毕设范围。</li>
+      </ul>
+
+      <h4>何俊，教授，重大装备设计与控制工程研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/hejun.html">https://me.sjtu.edu.cn/teacher_directory1/hejun.html</a></li>
+        <li>公开方向：宇航空间机构与机器人；轮腿式探测机器人的机构、自主导航与运动规划、轨迹跟踪与地形自适应控制。</li>
+        <li>代表论文包括轮腿星球车在稠密环境中的概率路径规划（IEEE Transactions on Robotics, 2025）。</li>
+        <li>匹配判断（推断）：非结构地形导航是学院传统强项。室内结构化场景的毕设可以借鉴“先建可通行表征，再规划”，但星球车机构不是本科必做内容。</li>
+      </ul>
+
+      <h4>贡亮，教授，机电控制与物流装备研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/gongliang.html">https://me.sjtu.edu.cn/teacher_directory1/gongliang.html</a></li>
+        <li>公开方向：野外机器人，包括农业、港口、矿山、低空飞行机器人；农业机器人操作系统与定位导航。</li>
+        <li>教师页列出的本科毕设题目包括：《基于强化学习的机器人实时规划与动态避障算法研究》（2027届）、《人形机器人自主建图导航系统研究》（2026届）、《阿克曼底盘四轮移动机器人导航与规划》（2023届）。硕士论文包括移动机器人自主规划与控制、设施农业机器人定位和导航。</li>
+        <li>匹配判断（推断）：这是学院本科生已经在做“强化学习 + 动态避障 + 建图导航”的公开证据。题目若只停留在概念，会弱于这些已有毕设的工程完整度。</li>
+      </ul>
+
+      <h4>李彦明，副教授，机电控制与物流装备研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/liyanming.html">https://me.sjtu.edu.cn/teacher_directory1/liyanming.html</a></li>
+        <li>公开方向：野外及非结构环境移动机器人运动及自主作业控制；非道路车辆无人驾驶感知与控制；视觉与雷达融合感知；嵌入式系统。</li>
+        <li>项目覆盖丘陵山地农机自动导航、水田自主驾驶、果园与植物工厂 SLAM。</li>
+        <li>匹配判断（推断）：若学生硬件条件更接近农机或室外底盘，这一方向比室内服务机器人更贴。</li>
+      </ul>
+
+      <h4>胡川，副教授，智能汽车研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/huchuan.html">https://me.sjtu.edu.cn/teacher_directory1/huchuan.html</a></li>
+        <li>公开方向：智能网联汽车、无人车辆、人机共驾。页面写到无人车辆与移动具身智能，覆盖感知定位、轨迹预测、行为决策与规划，以及 VLA、端到端驾驶；对象包括 AGV、轮腿式无人车、机械臂小车。2026年横向项目包括端到端自动驾驶与 VLA 系统、工业物流机器人规划控制与调度。</li>
+        <li>匹配判断（推断）：车辆坐标系、交通规则和移动机器人室内导航不是同一套约束。可以借鉴“感知—预测—规划—控制”分层，不宜把自动驾驶全栈当作毕设。</li>
+      </ul>
+
+      <h4>王亚飞，教授，智能汽车研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/wangyafei">https://me.sjtu.edu.cn/teacher_directory1/wangyafei</a></li>
+        <li>公开方向：特种车辆无人驾驶、无人驾驶建图与规划、端到端自动驾驶、车路协同。项目包括矿车路径规划、无人驾驶定位与导航。</li>
+        <li>匹配判断（推断）：建图与规划是共同语言；矿区特种车辆的尺度和安全要求超出本科毕设。</li>
+      </ul>
+
+      <h4>陈铭，研究员，生物医学制造与生命质量工程研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/chenming1.html">https://me.sjtu.edu.cn/teacher_directory1/chenming1.html</a></li>
+        <li>公开方向：神经符号具身智能。页面写明融合大语言模型与符号规划以提升任务规划稳健性，并构建感知—推理—控制分层系统。应用包括动力电池拆解。公开成果有自主移动拆解机器人 BEAM-1。</li>
+        <li>匹配判断（推断）：这是学院内“大模型 + 任务规划”最明确的教师表述之一。其场景是拆解操作，本科项目可借用“语言规划必须落到可检查的符号动作，再交给执行层”这一结构。</li>
+      </ul>
+
+      <h4>孙宇昕，副教授，元知机器人研究院</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/sunyuxin">https://me.sjtu.edu.cn/teacher_directory1/sunyuxin</a></li>
+        <li>公开方向：大模型与具身智能应用；机器人与智能制造系统；复杂机电系统建模与控制。</li>
+        <li>论文列表仍以加工状态监测、移动操作臂协调规划、神经隐式地图等为主。2026–2027年企业项目写有“面向工业场景机器人作业的智能规划技术”。</li>
+        <li>不确定性：方向栏已经写明大模型与具身智能，但页面论文列表尚未充分展开这一新方向的具体题目。复试前应再看其最新论文或招生说明。</li>
+      </ul>
+
+      <h4>张伟军，副教授，机器人研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/zhangweijun.html">https://me.sjtu.edu.cn/teacher_directory1/zhangweijun.html</a></li>
+        <li>公开方向：特种机器人、主从遥操作、机器人控制系统。在研项目写明车厢环境导航及避障、舱壁超大空间精确定位导航。代表论文包括应急场景机器人导航、带电作业机器人的 RRT 运动规划。</li>
+        <li>匹配判断（推断）：工业现场导航强调定位精度和避障可靠性，适合作为“经典导航必须做扎实”的参照。</li>
+      </ul>
+
+      <h4>付庄，教授，机器人研究所</h4>
+      <ul>
+        <li>页面：<a href="https://me.sjtu.edu.cn/teacher_directory1/fuzhuang.html">https://me.sjtu.edu.cn/teacher_directory1/fuzhuang.html</a></li>
+        <li>公开方向：医疗、特种、服务与工业机器人，智能控制。项目包括全方位移动重型 AGV、港口重载 AGV 的组合导航论文。</li>
+        <li>匹配判断（推断）：与移动平台相关，但公开主线更偏特种与医疗装备，不是大模型任务规划。</li>
+      </ul>
+
+      <h3>2.2 学院内相关、但与本题主线距离更远的方向</h3>
+      <p>这些方向属于机动学院机器人版图，复试时知道即可，不宜把毕设改去做它们，除非学生已有对应基础。</p>
+      <table>
+        <caption>学院内相关但主线较远的方向</caption>
+        <thead>
+          <tr>
+            <th scope="col">教师</th>
+            <th scope="col">系所</th>
+            <th scope="col">公开方向要点</th>
+            <th scope="col">页面</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>朱向阳</td>
+            <td>机器人研究所所长</td>
+            <td>生机电与神经接口、软体机器人、约束运动规划与自主操作、工业机器人</td>
+            <td><a href="https://me.sjtu.edu.cn/teacher_directory1/zhuxiangyang.html">https://me.sjtu.edu.cn/teacher_directory1/zhuxiangyang.html</a></td>
+          </tr>
+          <tr>
+            <td>谷国迎</td>
+            <td>机器人研究所</td>
+            <td>软体机器人、仿生与穿戴、机器学习与3D打印</td>
+            <td><a href="https://me.sjtu.edu.cn/teacher_directory1/guguoying.html">https://me.sjtu.edu.cn/teacher_directory1/guguoying.html</a></td>
+          </tr>
+          <tr>
+            <td>费燕琼</td>
+            <td>机器人研究所</td>
+            <td>软体、康复、模块化自重构、灵巧操作</td>
+            <td><a href="https://me.sjtu.edu.cn/teacher_directory1/feiyanqiong.html">https://me.sjtu.edu.cn/teacher_directory1/feiyanqiong.html</a></td>
+          </tr>
+          <tr>
+            <td>张宁斌</td>
+            <td>机器人研究所</td>
+            <td>灵巧手、触觉、真机强化与模仿学习</td>
+            <td><a href="https://me.sjtu.edu.cn/teacher_directory1/zhangningbin.html">https://me.sjtu.edu.cn/teacher_directory1/zhangningbin.html</a></td>
+          </tr>
+          <tr>
+            <td>丁烨</td>
+            <td>机器人研究所</td>
+            <td>机器人动力学与控制、机器人学习与操作、机器人加工</td>
+            <td><a href="https://me.sjtu.edu.cn/teacher_directory1/dingye.html">https://me.sjtu.edu.cn/teacher_directory1/dingye.html</a></td>
+          </tr>
+          <tr>
+            <td>胡洁</td>
+            <td>机电设计与知识工程研究所</td>
+            <td>知识工程与智能设计；另有多模态大模型与具身智能用于制造人机协作的综述报道</td>
+            <td>教师页 <a href="https://me.sjtu.edu.cn/teacher_directory1/hujie.html">https://me.sjtu.edu.cn/teacher_directory1/hujie.html</a>；报道 <a href="https://me.sjtu.edu.cn/tsfx-kjqy/76880.html">https://me.sjtu.edu.cn/tsfx-kjqy/76880.html</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>朱向阳同时任元知机器人研究院院长、上海市智能机器人技术与装备重点实验室主任。这些头衔来自其教师页，属于学院机器人学科的组织背景。</p>
+
+      <h3>2.3 容易被误算进机动学院的交大团队</h3>
+      <p>复试时如果主动提到这些团队，需要说清所属学院。</p>
+      <table>
+        <caption>容易被误算进机动学院的交大团队</caption>
+        <thead>
+          <tr>
+            <th scope="col">团队</th>
+            <th scope="col">所属</th>
+            <th scope="col">公开方向</th>
+            <th scope="col">页面</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>陈卫东、自主机器人实验室</td>
+            <td>自动化与感知学院</td>
+            <td>移动机器人、多机器人、移动操作臂</td>
+            <td><a href="https://robotics.sjtu.edu.cn/sysjj.html">https://robotics.sjtu.edu.cn/sysjj.html</a>；教师页 <a href="https://sais.sjtu.edu.cn/faculty/chenweidong.html">https://sais.sjtu.edu.cn/faculty/chenweidong.html</a></td>
+          </tr>
+          <tr>
+            <td>ScaleLab，穆尧</td>
+            <td>人工智能研究院；硕博招生依托计算机学院</td>
+            <td>多模态大模型决策规划、强化学习、VLA、人形操作</td>
+            <td><a href="https://scalelab-sjtu.github.io/">https://scalelab-sjtu.github.io/</a></td>
+          </tr>
+        </tbody>
+      </table>
+      <p>它们与题目在学术上接近，但报考机动学院时，主对齐对象仍应是机动学院教师页上的工作。</p>
+
+      <h3>2.4 方向归纳</h3>
+      <p>把公开信息收成四条与本题有关的线：</p>
+      <ol>
+        <li><strong>可验证的导航与规划</strong>：地图、定位、代价地图、A* / 图搜索、轨迹跟踪。熊振华、何俊、贡亮、李彦明、张伟军、王亚飞的公开工作都落在这条线上。</li>
+        <li><strong>学习型运动与导航</strong>：强化学习用于运动规划、控制、动态避障、安全约束下的策略。董伟、李潇、齐臣坤、贡亮的本科与科研题目都有直接表述。</li>
+        <li><strong>语言与空间智能</strong>：大模型或视觉语言模型把指令落到目标、可供性或任务步骤。陈刚的导航可供性、李潇指导的语言导航毕设、陈铭的大模型加符号规划、孙宇昕的方向栏、胡川的 VLA，都属于这一侧，但成熟度和场景不同。</li>
+        <li><strong>移动操作</strong>：到达之后还要操作。李潇、熊振华、吴建华、陈铭的公开工作都涉及。本科阶段建议把操作做成可选加分，而不是主交付。</li>
+      </ol>
+    </section>
+
+    <section id="sec-3" aria-labelledby="sec-3-title">
+      <h2 id="sec-3-title">3. 题目拆解：什么能做，什么会显得过大</h2>
+      <p>原题目包含四个词：大模型、强化学习、自主导航、任务规划。复试老师通常会要求把四个词分别指到系统中的一个模块。</p>
+
+      <h3>3.1 本科毕业设计里现实可完成的部分</h3>
+      <ul>
+        <li>在仿真或一台室内移动底盘上，完成定位、建图或使用已有地图、全局路径规划、局部避障、到达判定。</li>
+        <li>用大模型把中文指令解析成结构化子任务，例如“去 A 点，再去 B 点”，并做格式校验和失败重试。</li>
+        <li>用强化学习训练一个<strong>局部</strong>策略：输入局部观测，输出速度或短时动作，并和动态窗口法、纯跟踪等基线比较。</li>
+        <li>给出成功率、路径长度、时间、碰撞次数、指令解析正确率，并展示失败案例。</li>
+        <li>若时间有余，增加一个固定工位的简单抓取或“到达后报告”，作为任务闭环，而不是完整移动操作。</li>
+      </ul>
+
+      <h3>3.2 复试中更有区分度的部分</h3>
+      <p>以下内容来自对机动学院公开方向的对照，属于推断：</p>
+      <ul>
+        <li>能讲清分层原因：语言层处理离散任务，几何层处理可通行空间，控制层处理实时避障。这与陈铭页面上的分层具身系统、陈刚页面上的“语言到导航目标”、李潇页面上的“学习与规划结合”相一致。</li>
+        <li>有基线。只展示大模型成功一次，缺少和经典导航的对比，很难说明强化学习的必要性。</li>
+        <li>有安全边界。大模型输出必须经过校验；局部策略不能直接绕过碰撞检测。李潇页面把安全执行写成实验室目标，复试中主动讲安全层是加分项。</li>
+        <li>指标定义清楚。例如成功的定义是位置误差小于0.3 m且航向误差小于15度，而不是“看起来到了”。</li>
+        <li>知道自己的题目和学院哪几位老师的公开工作相邻，同时不夸大成“做了他们的论文”。</li>
+      </ul>
+
+      <h3>3.3 对本科毕设过大的部分</h3>
+      <ul>
+        <li>从零训练视觉-语言-动作大模型，或复现通用人形机器人全身控制。</li>
+        <li>开放世界、任意家庭环境、长期自主运行。</li>
+        <li>多机器人集群任务分配加生成式任务规划。董伟的在研项目属于这一层，本科可了解，不宜作为主交付。</li>
+        <li>同时完成星球车机构、非结构地形力学和语言规划。</li>
+        <li>把大模型直接接到电机速度，并声称端到端导航已经解决。</li>
+        <li>没有真机时仍承诺完整的真实家庭部署；没有仿真闭环时仍承诺强化学习收敛。</li>
+      </ul>
+
+      <h3>3.4 题目可以保留，但答辩口径要收窄</h3>
+      <p>书面题目可以继续使用“基于大模型与强化学习的移动机器人自主导航及任务规划研究”。口头上建议改成更可检查的表述：</p>
+      <blockquote>
+        <p>面向室内移动机器人，研究大模型任务分解与强化学习局部避障相结合的分层导航方法，并在仿真和实物上评估指令完成率与安全性。</p>
+      </blockquote>
+      <p>这样既保留原题目，又避免老师按“通用具身智能”来追问。</p>
+    </section>
+
+    <section id="sec-4" aria-labelledby="sec-4-title">
+      <h2 id="sec-4-title">4. 推荐方案</h2>
+
+      <h3>4.1 问题定义</h3>
+      <p>在已知或可在线构建的室内二维地图中，移动机器人接收一条中文指令，例如“先到门口的纸箱旁，再回到充电桩附近”。系统需要：</p>
+      <ol>
+        <li>把指令变成有序子目标；</li>
+        <li>把子目标落到地图坐标；</li>
+        <li>规划全局路径并局部避障；</li>
+        <li>在动态障碍或局部通道变窄时保持安全；</li>
+        <li>报告每个子目标是否完成。</li>
+      </ol>
+      <p>成功标准事先写死：子目标位置误差、超时、碰撞、指令无法落地，分别记为不同失败类型。</p>
+
+      <h3>4.2 系统结构</h3>
+      <pre><code>中文指令
+  → 大模型任务规划器（输出 JSON 子目标，含地点名或物体名）
+  → 校验器（模式检查、地点是否在地图词典中、步骤数上限）
+  → 目标落地（语义地点表 → 地图坐标；失败则澄清或中止）
+  → 全局规划（A* 或现成导航栈的全局规划器）
+  → 局部执行
+        ├─ 基线：动态窗口法 / 纯跟踪 + 激光停障
+        └─ 对比方法：强化学习局部策略 + 同一套停障
+  → 底盘速度接口
+  → 到达判定与任务状态机</code></pre>
+      <p>大模型不输出轮速。强化学习不负责任务顺序。全局规划不负责理解“门口的纸箱”这类说法。三层职责分开，答辩时不容易被问倒。</p>
+
+      <h3>4.3 方法选择及理由</h3>
+      <p><strong>大模型用于任务规划，理由如下。</strong><br>
+      室内指令的难点首先是步骤和指称，不是电机控制。大模型适合把“先……再……”变成子目标列表。地点落地不要完全交给模型自由生成坐标，而应使用预先标定的地点词典，或“物体检测 + 地图投影”。陈刚的 BEACON 说明，语言导航的关键是把指令变成可通行的空间目标；本科项目用词典落地，是同一问题的可完成版本。</p>
+      <p>建议实现：</p>
+      <ul>
+        <li>提示词固定，输出限定为 JSON；</li>
+        <li>解析失败则重试一次，仍失败则拒绝执行；</li>
+        <li>记录原始指令、模型输出、校验结果，便于复试展示“模型错了系统如何停住”。</li>
+      </ul>
+      <p><strong>强化学习用于局部导航，理由如下。</strong><br>
+      局部避障存在模型不准、障碍突然出现、通道狭窄等情况，适合用学习策略做对比实验。训练放在仿真中进行，观测用激光雷达扇区距离、目标相对位置和当前速度，动作取线速度与角速度。奖励包含接近目标、碰撞惩罚、角速度平滑。部署时保留激光停障，学习策略不能单独拥有最终安全权。</p>
+      <p>不建议本科阶段用强化学习做全局路径规划。全局层用 A* 更稳，也更容易和熊振华团队公开工作中的代价地图、路径规划叙述对齐。</p>
+      <p><strong>经典导航必须保留。</strong><br>
+      定位可用二维激光 SLAM 或已有地图加蒙特卡洛定位。没有可靠定位，后面的成功率和到达误差都没有意义。这与学院多位老师公开强调的定位、建图、路径规划一致。</p>
+
+      <h3>4.4 评价指标</h3>
+      <p>每组实验至少报告：</p>
+      <table>
+        <caption>推荐方案评价指标</caption>
+        <thead>
+          <tr>
+            <th scope="col">指标</th>
+            <th scope="col">定义</th>
+            <th scope="col">用途</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>任务成功率</td>
+            <td>全部子目标在时限内到达且无碰撞的比例</td>
+            <td>主指标</td>
+          </tr>
+          <tr>
+            <td>子目标到达误差</td>
+            <td>停车点与目标点的平面距离</td>
+            <td>导航精度</td>
+          </tr>
+          <tr>
+            <td>碰撞率 / 最小间距</td>
+            <td>与障碍或墙的接触次数、最近距离</td>
+            <td>安全性</td>
+          </tr>
+          <tr>
+            <td>路径长度与耗时</td>
+            <td>相对最短路径的比值、完成时间</td>
+            <td>效率</td>
+          </tr>
+          <tr>
+            <td>指令解析正确率</td>
+            <td>人工标注的子目标序列是否一致</td>
+            <td>大模型层</td>
+          </tr>
+          <tr>
+            <td>校验拦截率</td>
+            <td>非法输出被拒绝的比例</td>
+            <td>说明系统没有盲从模型</td>
+          </tr>
+          <tr>
+            <td>局部策略对比</td>
+            <td>强化学习与动态窗口法在同一场景的成功率和耗时</td>
+            <td>说明强化学习用在何处</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>场景至少分三类：静态已知地图、临时加入纸箱、狭窄通道。每类不少于20次，报告均值，并保留2个失败录像。</p>
+
+      <h3>4.5 五分钟面试陈述</h3>
+      <p>建议时间分配：</p>
+      <ul>
+        <li>0:00–0:40 问题：室内机器人要听懂分步指令，并安全到达。</li>
+        <li>0:40–1:30 结构：语言规划、目标落地、全局规划、局部执行、安全停障。说明大模型和强化学习各自只做一层。</li>
+        <li>1:30–2:40 方法：JSON 约束、地点词典、A*、强化学习局部策略的观测与动作、为什么保留停障。</li>
+        <li>2:40–3:40 结果：给出成功率、到达误差、与基线对比；主动说一个失败案例，例如模型把“充电桩附近”解析成未登记地点，校验器拒绝执行。</li>
+        <li>3:40–4:30 和学院方向的关系：分层任务规划接近陈铭页面所述的语言与符号规划；语言到空间目标接近陈刚的导航可供性工作；强化学习局部控制接近董伟、李潇、齐臣坤页面中的学习型规划与控制。说明自己做的是可完成的缩小版。</li>
+        <li>4:30–5:00 边界：没有训练通用大模型，没有做开放家庭环境，后续可把目标落地从词典换成检测与地图投影。</li>
+      </ul>
+      <p>演示材料准备一段90秒以内的视频：输入一句指令，屏幕显示子目标，机器人依次到达，并切到一次被拦截的错误指令。</p>
+
+      <h3>4.6 风险</h3>
+      <ul>
+        <li>大模型接口不稳定或输出格式漂移。对策：本地小模型或固定模板作为降级路径，保证答辩当天系统仍能跑规则任务。</li>
+        <li>强化学习在仿真中有效、真机失效。对策：真机只部署已经在相近传感器配置下验证过的策略；不行就退回动态窗口法，并如实报告。</li>
+        <li>定位漂移导致“到达”误判。对策：先单独验收定位，再验收导航。</li>
+        <li>题目过大导致每层都只做了演示。对策：第8周做一次范围冻结，未完成的操作模块降为展望。</li>
+        <li>把学院教师的论文说成自己的方法来源却讲不清。对策：只引用自己读过摘要或正文的1到2篇，并说明借鉴的是问题，不是复现。</li>
+      </ul>
+
+      <h3>4.7 可完成的阶段计划</h3>
+      <p>按本科毕业设计常见的一学期到两学期安排，下面按16周写。若只有12周，合并第5–6阶段，并取消真机强化学习，只保留真机经典导航加大模型任务层。</p>
+      <table>
+        <caption>推荐方案16周阶段计划</caption>
+        <thead>
+          <tr>
+            <th scope="col">阶段</th>
+            <th scope="col">周次</th>
+            <th scope="col">交付</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1. 平台与定位</td>
+            <td>1–3</td>
+            <td>仿真或底盘能在已知地图中定位，记录定位误差</td>
+          </tr>
+          <tr>
+            <td>2. 经典导航基线</td>
+            <td>3–5</td>
+            <td>A* 加局部避障，三类场景各20次，得到基线表</td>
+          </tr>
+          <tr>
+            <td>3. 大模型任务层</td>
+            <td>5–7</td>
+            <td>20条指令的解析集，JSON 校验，失败拦截演示</td>
+          </tr>
+          <tr>
+            <td>4. 目标落地</td>
+            <td>7–8</td>
+            <td>地点词典与坐标，解析正确率和落地成功率</td>
+          </tr>
+          <tr>
+            <td>5. 强化学习局部策略</td>
+            <td>8–11</td>
+            <td>仿真训练曲线、与动态窗口法对比表</td>
+          </tr>
+          <tr>
+            <td>6. 系统联调</td>
+            <td>11–13</td>
+            <td>指令到到达的闭环，成功率和失败分类</td>
+          </tr>
+          <tr>
+            <td>7. 真机或高保真复核</td>
+            <td>13–14</td>
+            <td>至少经典导航加大模型任务层在实物上跑通；强化学习能上则上</td>
+          </tr>
+          <tr>
+            <td>8. 论文与答辩</td>
+            <td>14–16</td>
+            <td>指标表、失败案例、五分钟陈述、演示视频</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>范围冻结点放在第8周末：若定位或基线导航仍不稳定，停止强化学习，把毕设收成“大模型任务规划 + 经典导航”，也就是下一节的备选方案。</p>
+    </section>
+
+    <section id="sec-5" aria-labelledby="sec-5-title">
+      <h2 id="sec-5-title">5. 备选方案：更窄、更容易做完</h2>
+
+      <h3>5.1 问题定义</h3>
+      <p>不做强化学习训练。机器人在已知室内地图中执行中文分步指令，使用经典全局规划与局部避障到达目标。研究重点是：大模型任务规划如何被校验，以及任务成功率如何被测量。</p>
+      <p>这个方案仍然覆盖原题目中的“大模型、自主导航、任务规划”。强化学习改为文献对照和展望：说明局部避障可以用学习策略替换，但本设计以可重复的经典方法为执行层。若老师追问强化学习，应能讲清状态、动作、奖励和它为什么适合放在局部层。</p>
+
+      <h3>5.2 系统结构</h3>
+      <pre><code>中文指令 → 大模型输出子目标 JSON → 校验与地点词典落地
+→ 全局规划与局部避障 → 到达判定 → 任务报告</code></pre>
+      <p>局部层固定使用一种经典方法，把实验时间留给指令集、失败分类和重复试验。</p>
+
+      <h3>5.3 方法</h3>
+      <ul>
+        <li>大模型：与推荐方案相同，但提示词和校验规则写进论文附录。</li>
+        <li>导航：二维地图、A*、动态窗口法或现成导航栈，加激光停障。</li>
+        <li>不训练策略网络。若课程已要求必须出现强化学习，可增加一个很小的仿真实验：同一局部避障任务上，比较表格型或小网络策略与动态窗口法，样本量和场景都缩小，不把它写成系统主贡献。</li>
+      </ul>
+
+      <h3>5.4 指标</h3>
+      <p>保留任务成功率、到达误差、碰撞率、指令解析正确率、校验拦截率。删去强化学习对比表，改为“经典导航基线在三类场景中的重复实验结果”。</p>
+
+      <h3>5.5 五分钟陈述</h3>
+      <p>前两分钟讲清任务和分层；第三分钟展示一条成功指令和一条被拒绝的错误指令；第四分钟给出重复实验数字；第五分钟说明未做强化学习训练的原因，以及若继续做会把学习策略放在局部层，并保留停障。这种收束比勉强展示一个未收敛的策略更稳。</p>
+
+      <h3>5.6 风险与计划</h3>
+      <p>主要风险是被问“题目里的强化学习在哪里”。准备一页方法说明：强化学习适合局部决策，本设计因时间和真机条件把执行层固定为经典方法，并完成了可重复评估。阶段上，第1–8周与推荐方案相同，第9–12周做指令集扩展、消融（有无校验、有无地点词典）和论文。</p>
+    </section>
+
+    <section id="sec-6" aria-labelledby="sec-6-title">
+      <h2 id="sec-6-title">6. 两个方案怎么选</h2>
+      <table>
+        <caption>方案选择条件</caption>
+        <thead>
+          <tr>
+            <th scope="col">条件</th>
+            <th scope="col">建议</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>已有可用的仿真导航，且每周能稳定投入训练和调参</td>
+            <td>做推荐方案</td>
+          </tr>
+          <tr>
+            <td>真机或仿真定位尚不稳定，或距离答辩不足一学期</td>
+            <td>做备选方案</td>
+          </tr>
+          <tr>
+            <td>老师明确要求必须有强化学习实验</td>
+            <td>推荐方案；若时间不够，备选方案中保留缩小的仿真对比，并降低它对系统结论的权重</td>
+          </tr>
+          <tr>
+            <td>只有语言接口、没有底盘和仿真</td>
+            <td>先补导航基线。只有对话、没有到达误差的项目，很难支撑这个题目</td>
+          </tr>
+        </tbody>
+      </table>
+      <p>推荐方案的一句话版本：室内移动机器人执行中文分步指令，大模型负责任务分解，地点词典负责落地，A* 负责全局路径，强化学习局部策略与动态窗口法对比，激光停障负责安全，并用重复实验报告成功率、误差和失败类型。</p>
+    </section>
+
+    <section id="sec-7" aria-labelledby="sec-7-title">
+      <h2 id="sec-7-title">7. 复试可能问到的问题与回答要点</h2>
+      <p>回答宜短，先给结论，再补一个自己实验里的事实。</p>
+
+      <h3>1. 你的毕业设计到底解决什么问题？</h3>
+      <p>室内移动机器人执行分步中文指令时，需要把语言变成可到达的目标，并在避障条件下完成导航。我做的是可检查的分层系统，不是通用家庭机器人。</p>
+
+      <h3>2. 为什么用大模型，而不用手写规则？</h3>
+      <p>规则适合地点固定、句式固定的指令。大模型用于覆盖“先到 A 再回 B”这类组合说法。输出必须是固定 JSON，并经过校验；校验失败就不执行。</p>
+
+      <h3>3. 大模型会不会胡乱给出坐标？</h3>
+      <p>系统设计上不让它直接给最终控制量。坐标来自地点词典或检测后的地图投影。模型只负责步骤和地点名称。</p>
+
+      <h3>4. 强化学习用在哪一层？为什么不端到端？</h3>
+      <p>用在局部避障。全局路径由 A* 完成，因为全局层有地图时经典规划更稳、更好测。端到端会把语言错误和运动错误混在一起，失败原因不好查。</p>
+
+      <h3>5. 强化学习的状态、动作、奖励是什么？</h3>
+      <p>状态包括局部距离观测、目标相对位置和当前速度；动作是线速度和角速度；奖励鼓励接近目标、惩罚碰撞和过大角速度。具体维度以自己实现为准，不要背一套没做过的公式。</p>
+
+      <h3>6. 和动态窗口法比，你的方法好在哪里？</h3>
+      <p>只根据自己的对比表回答。若学习策略只在狭窄通道更好、在空旷场景更慢，就如实说，并给出适用条件。</p>
+
+      <h3>7. 如何保证安全？</h3>
+      <p>局部策略输出之后仍经过激光停障和速度限幅。任务层校验失败则停车。安全层不依赖大模型。</p>
+
+      <h3>8. 定位不准时怎么办？</h3>
+      <p>先报告定位误差。到达判定使用定位结果，定位发散时中止任务，不把漂移后的位置记为成功。</p>
+
+      <h3>9. 你如何定义成功？</h3>
+      <p>事先规定距离阈值、时间上限和碰撞即失败。展示成功率和失败分类，而不是只放一段成功视频。</p>
+
+      <h3>10. 失败案例是什么？</h3>
+      <p>准备一个真实失败：例如未登记地点、局部策略在窄口振荡、动态障碍导致超时。说明你如何从日志定位到是哪一层出错。</p>
+
+      <h3>11. 这和上海交大机动学院哪些工作有关？</h3>
+      <p>可以说：任务规划的分层处理，与陈铭老师页面中大模型结合符号规划的思路相邻；语言指令落到空间目标，与陈刚老师的导航可供性工作相邻；学习型运动规划与控制，与董伟、李潇老师的公开方向相邻。随即说明自己没有复现这些论文，只是把问题收成了本科可完成的系统。</p>
+
+      <h3>12. 为什么报考机械与动力工程学院，而不是计算机或自动化？</h3>
+      <p>机动学院的机器人工作同时包含机构与移动平台、运动控制、导航规划和智能方法。自己的项目落在移动平台的导航与任务执行，需要把感知、规划和控制接成可运行系统，这与学院机器人研究所及野外机器人、智能汽车方向的公开工作一致。</p>
+
+      <h3>13. 如果没有真机，结果还成立吗？</h3>
+      <p>仿真结果只说明方法在该仿真设定下可重复。若做了真机，分开报告仿真和真机数字。若没做真机，明确传感器模型和未验证的现实差距，不把仿真成功率说成部署结果。</p>
+
+      <h3>14. 经典控制里，导航闭环和你的毕设有什么关系？</h3>
+      <p>复试笔试是《控制理论基础》。可以联系：底盘速度环是内环，路径跟踪是外环；稳定性、超调和稳态误差会影响到达精度。强化学习策略若直接输出速度，仍要检查限幅和振荡。</p>
+
+      <h3>15. 你个人完成了哪一部分？</h3>
+      <p>按模块如实划分。若使用了开源导航栈或开源模型，说明自己完成的是任务层、接口、实验设计和指标，以及改过的局部策略或参数。复试很看重这一点。</p>
+
+      <h3>16. 下一步若读研，你想继续做什么？</h3>
+      <p>可接的具体问题包括：把地点词典换成检测与地图投影；在遮挡条件下估计可通行目标；给局部学习策略加安全约束。选一个，并说明它对应自己已经观察到的失败。</p>
+
+      <h3>17. 题目里的“任务规划”和“路径规划”有何区别？</h3>
+      <p>任务规划决定先做什么、目标是什么；路径规划决定在地图上怎么走。前者输出子目标序列，后者输出路径和速度。</p>
+
+      <h3>18. 如果指令和环境冲突，例如目标点被障碍占据？</h3>
+      <p>任务状态机应报告目标不可达，而不是反复碰撞。可以在目标周围搜索最近可通行点，但必须把“改目标”记录下来，避免悄悄改变任务。</p>
+    </section>
+
+    <section id="sec-8" aria-labelledby="sec-8-title">
+      <h2 id="sec-8-title">8. 资料不确定性</h2>
+      <ol>
+        <li><strong>2027年复试细则未发布。</strong> 面试时长、笔试科目和分数线目前只能参照2026年通知。2027年机械、机械方向的复试科目是否仍为《控制理论基础》，需在通知发布后复核。</li>
+        <li><strong>教师页会更新。</strong> 招生是否已满、论文列表和项目名称以页面当时内容为准。陈刚个人主页与学院教师页的办公室房间号不一致，不影响其研究方向，但引用地址时应使用学院教师页。</li>
+        <li><strong>孙宇昕的方向栏已写“大模型与具身智能应用”，论文列表仍以监测、规划和控制为主。</strong> 其在大模型方向上的具体代表作，本次没有从教师页论文列表中核对到同等密度的条目。</li>
+        <li><strong>胡川教师页的两个网址版本表述不完全相同。</strong> <code>.html</code> 页写的是特种与作业车辆自动驾驶、感知预测决策；无后缀页还出现“无人车辆与移动具身智能实验室”以及 VLA、端到端等更细的条目。报告同时参考了两页，引用时以打开的具体网址为准。</li>
+        <li><strong>董伟存在 <code>dongwei1</code> 与直博名单中的 <code>dongwei2</code> 两个链接。</strong> 本次精读的是 <code>dongwei1</code>。</li>
+        <li><strong>李潇2026年校企毕设展页面的成果描述来自学院项目展，属于已完成本科项目的公开总结，不是对其实验室全部论文的概括。</strong></li>
+        <li><strong>BEACON 的作者包括陈刚，学院教师页将其列为大模型导航可供性工作，并写明 IROS 2026 接收。</strong> arXiv 页面可核对摘要；会议接收状态以教师页表述为准，本次未再打开 IROS 论文集页面复核。</li>
+        <li><strong>学院2018年研究所介绍 PDF 和百度百科中的实验室名单较旧。</strong> 本报告不以这些旧名单作为当前实验室建制的依据，当前依据是教师页上的“所在系所”。</li>
+        <li><strong>未逐一打开机器人研究所全部教师主页。</strong> 徐凯、盛鑫军、殷跃红、陈飞飞、王东、邹江、李登峰、陈晨等未作为本题主对齐对象展开。若复试抽到这些方向的老师，需要另补其教师页。</li>
+        <li><strong>“什么能打动复试”属于推断。</strong> 它依据的是公开研究方向、2026年复试考察“专业素质和能力”、以及学院已有本科毕设的工程形态，不是某一年面试真题。</li>
+      </ol>
+    </section>
+
+    <section id="sec-9" aria-labelledby="sec-9-title">
+      <h2 id="sec-9-title">9. 主要来源</h2>
+      <ul class="source-list">
+        <li>学院首页：<a href="https://me.sjtu.edu.cn/">https://me.sjtu.edu.cn/</a></li>
+        <li>学院英文首页：<a href="https://me.sjtu.edu.cn/en/">https://me.sjtu.edu.cn/en/</a></li>
+        <li>李潇：<a href="https://me.sjtu.edu.cn/teacher_directory1/lixiao.html">https://me.sjtu.edu.cn/teacher_directory1/lixiao.html</a></li>
+        <li>李潇指导的2026年毕设展：<a href="https://me.sjtu.edu.cn/bysj/jxgc/2041.html">https://me.sjtu.edu.cn/bysj/jxgc/2041.html</a></li>
+        <li>陈刚：<a href="https://me.sjtu.edu.cn/teacher_directory1/chengang.html">https://me.sjtu.edu.cn/teacher_directory1/chengang.html</a></li>
+        <li>陈刚个人主页：<a href="https://g-ch.github.io/">https://g-ch.github.io/</a></li>
+        <li>BEACON 摘要：<a href="https://arxiv.org/abs/2603.09961">https://arxiv.org/abs/2603.09961</a></li>
+        <li>董伟：<a href="https://me.sjtu.edu.cn/teacher_directory1/dongwei1">https://me.sjtu.edu.cn/teacher_directory1/dongwei1</a></li>
+        <li>熊振华：<a href="https://me.sjtu.edu.cn/teacher_directory1/xiongzhenhua">https://me.sjtu.edu.cn/teacher_directory1/xiongzhenhua</a></li>
+        <li>辐射环境导航新闻：<a href="https://me.sjtu.edu.cn/xwzx/67001.html">https://me.sjtu.edu.cn/xwzx/67001.html</a></li>
+        <li>吴建华：<a href="https://me.sjtu.edu.cn/teacher_directory1/wujianhua.html">https://me.sjtu.edu.cn/teacher_directory1/wujianhua.html</a></li>
+        <li>齐臣坤：<a href="https://me.sjtu.edu.cn/teacher_directory1/qichenkun">https://me.sjtu.edu.cn/teacher_directory1/qichenkun</a></li>
+        <li>何俊：<a href="https://me.sjtu.edu.cn/teacher_directory1/hejun.html">https://me.sjtu.edu.cn/teacher_directory1/hejun.html</a></li>
+        <li>贡亮：<a href="https://me.sjtu.edu.cn/teacher_directory1/gongliang.html">https://me.sjtu.edu.cn/teacher_directory1/gongliang.html</a></li>
+        <li>李彦明：<a href="https://me.sjtu.edu.cn/teacher_directory1/liyanming.html">https://me.sjtu.edu.cn/teacher_directory1/liyanming.html</a></li>
+        <li>胡川：<a href="https://me.sjtu.edu.cn/teacher_directory1/huchuan.html">https://me.sjtu.edu.cn/teacher_directory1/huchuan.html</a></li>
+        <li>王亚飞：<a href="https://me.sjtu.edu.cn/teacher_directory1/wangyafei">https://me.sjtu.edu.cn/teacher_directory1/wangyafei</a></li>
+        <li>陈铭：<a href="https://me.sjtu.edu.cn/teacher_directory1/chenming1.html">https://me.sjtu.edu.cn/teacher_directory1/chenming1.html</a></li>
+        <li>孙宇昕：<a href="https://me.sjtu.edu.cn/teacher_directory1/sunyuxin">https://me.sjtu.edu.cn/teacher_directory1/sunyuxin</a></li>
+        <li>张伟军：<a href="https://me.sjtu.edu.cn/teacher_directory1/zhangweijun.html">https://me.sjtu.edu.cn/teacher_directory1/zhangweijun.html</a></li>
+        <li>付庄：<a href="https://me.sjtu.edu.cn/teacher_directory1/fuzhuang.html">https://me.sjtu.edu.cn/teacher_directory1/fuzhuang.html</a></li>
+        <li>朱向阳：<a href="https://me.sjtu.edu.cn/teacher_directory1/zhuxiangyang.html">https://me.sjtu.edu.cn/teacher_directory1/zhuxiangyang.html</a></li>
+        <li>2026年复试通知：<a href="https://me.sjtu.edu.cn/YanJS/mainnotice/7636.html">https://me.sjtu.edu.cn/YanJS/mainnotice/7636.html</a></li>
+        <li>2027年统考计划：<a href="https://yzb.sjtu.edu.cn/post/3808">https://yzb.sjtu.edu.cn/post/3808</a></li>
+        <li>自主机器人实验室：<a href="https://robotics.sjtu.edu.cn/sysjj.html">https://robotics.sjtu.edu.cn/sysjj.html</a></li>
+        <li>ScaleLab：<a href="https://scalelab-sjtu.github.io/">https://scalelab-sjtu.github.io/</a></li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>本报告为现行 HTML 文档。原稿已归档。返回 <a href="../index.html">文档目录</a>，约束见 <a href="../conventions/index.html">项目文档约束</a>。</p>
+  </footer>
+</body>
+</html>
