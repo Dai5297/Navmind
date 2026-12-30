@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Navmind 文档主页 | 毕业设计项目</title>
+  <link rel="stylesheet" href="conventions/document.css?v=20261230-3">
+</head>
+<body id="top" class="home">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="site-bar">
+    <div class="site-bar-inner">
+      <span class="brand" aria-current="page">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="currentColor"/>
+          <path d="M7 24V9l17 14V8" stroke="white" stroke-width="2.7" fill="none" stroke-linejoin="round"/>
+          <circle cx="7" cy="24" r="2.6" fill="#b1edd6"/><circle cx="24" cy="8" r="2.6" fill="white"/>
+        </svg>Navmind
+      </span>
+      <nav aria-label="主页导航">
+        <ul class="site-nav">
+          <li><a href="#project">项目介绍</a></li>
+          <li><a href="#deliverables">阶段目录</a></li>
+          <li><a href="#resources">文档管理</a></li>
+        </ul>
+      </nav>
+    </div>
+  </div>
+  <header id="project" class="site-header home-head">
+    <div>
+      <p class="kicker">本科毕业设计</p>
+      <h1>室内移动机器人多目标导航</h1>
+      <p class="lead">本课题研究移动机器人在室内按指令依次到达多个站点的方法。大模型解析中文指令，Nav2 负责路径规划与运动控制。仿真实验将比较固定限速、按距离限速和强化学习限速对通行时间及任务完成率的影响。</p>
+      <dl class="doc-meta">
+        <div><dt>项目进度</dt><dd>实验设计阶段</dd></div>
+        <div><dt>更新于</dt><dd><time datetime="2026-12-30">2026 年 12 月 30 日</time>（上海时间）</dd></div>
+      </dl>
+    </div>
+    <svg class="route-map" width="336" height="178" viewBox="0 0 420 222" role="img" aria-label="导航路径示意图，从起点经过东门到充电桩">
+      <defs>
+        <pattern id="plan-grid" width="16" height="16" patternUnits="userSpaceOnUse">
+          <path d="M16 0H0V16" stroke="#cadaD6" stroke-width="1" fill="none"/>
+        </pattern>
+        <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+          <path d="M0 6L6 0" stroke="#b8ceca" fill="none"/>
+        </pattern>
+      </defs>
+      <rect width="420" height="222" fill="url(#plan-grid)"/>
+      <g fill="url(#hatch)" stroke="#a2bdb7">
+        <rect x="48" y="48" width="64" height="50"/>
+        <rect x="188" y="133" width="68" height="44"/>
+        <rect x="302" y="51" width="62" height="28"/>
+      </g>
+      <g fill="none" stroke="#749b96" stroke-width="3" stroke-linecap="square">
+        <path d="M24 130V24H396V198H24V176M24 115H132V79M132 24V45M171 198V114H269M269 24V65M320 102H396M269 165V198"/>
+      </g>
+      <path d="M62 155H137Q155 155 155 137V92Q155 77 170 77H217Q234 77 234 89V91H290Q306 91 306 107V132Q306 149 324 149H362"
+            fill="none" stroke="#087462" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6"/>
+      <circle cx="62" cy="155" r="17" fill="#dbefe9"/>
+      <path d="M76 155L53 146L57 155L53 164Z" fill="#087462"/>
+      <circle cx="216" cy="77" r="8" stroke="#087462" stroke-width="3" fill="#fff"/>
+      <circle cx="362" cy="149" r="8" stroke="#fff" stroke-width="3" fill="#ce633d"/>
+      <g fill="#23433f" font-size="14" font-weight="600">
+        <text x="48" y="188">起点</text><text x="202" y="54">东门</text><text x="341" y="180">充电桩</text>
+      </g>
+    </svg>
+  </header>
+  <main id="main" tabindex="-1">
+    <section id="deliverables" aria-labelledby="deliverables-title">
+      <h2 id="deliverables-title">阶段目录</h2>
+      <div class="stages">
+        <section id="stage-topic" class="stage" aria-labelledby="stage-topic-title">
+          <h3 id="stage-topic-title"><span class="number">01</span>选题调研</h3>
+          <a class="entry" href="research/graduation-project-research.html">毕设选题与复试准备<span aria-hidden="true">→</span></a>
+        </section>
+        <section id="stage-research" class="stage" aria-labelledby="stage-research-title">
+          <h3 id="stage-research-title"><span class="number">02</span>文献调研</h3>
+          <a class="entry" href="research/navigation-literature.html">导航文献与上海交大导师研究方向<span aria-hidden="true">→</span></a>
+        </section>
+        <section id="stage-design" class="stage" aria-labelledby="stage-design-title">
+          <h3 id="stage-design-title"><span class="number">03</span>方案设计</h3>
+          <a class="entry" href="plans/navigation-architecture.html">导航系统架构与限速对照实验<span aria-hidden="true">→</span></a>
+        </section>
+        <section id="stage-diagrams" class="stage" aria-labelledby="stage-diagrams-title">
+          <h3 id="stage-diagrams-title"><span class="number">04</span>架构图示</h3>
+          <a class="entry" href="plans/architecture-diagrams.html">系统结构、模块关系与数据流<span aria-hidden="true">→</span></a>
+        </section>
+      </div>
+    </section>
+    <section id="resources" aria-labelledby="constraints-title">
+      <h2 id="constraints-title">文档管理</h2>
+      <div class="resources">
+        <a href="conventions/index.html">文档编写与归档规范</a>
+      </div>
+      <details id="archive">
+        <summary id="archive-title">历史版本</summary>
+        <p>存档保留原文件和当时的相对路径，可下载对照。</p>
+        <dl class="history">
+          <div>
+            <dt>2026 年 12 月 30 日 · 架构图文档前</dt>
+            <dd>
+              <a download href="archive/2026-12-30-1131-docs-index.html">文档目录</a>
+              <a download href="archive/2026-12-30-1131-navigation-architecture.html">技术方案</a>
+              <a download href="archive/2026-12-30-1131-graduation-project-research.html">选题调研</a>
+              <a download href="archive/2026-12-30-1131-navigation-literature.html">论文与导师</a>
+              <a download href="archive/2026-12-30-1131-conventions-index.html">文档约束</a>
+              <a download href="archive/2026-12-30-1131-document.css">样式表</a>
+            </dd>
+          </div>
+          <div>
+            <dt>2026 年 12 月 30 日 · 导航改版前</dt>
+            <dd>
+              <a download href="archive/2026-12-30-1106-docs-index.html">文档目录</a>
+              <a download href="archive/2026-12-30-1106-graduation-project-research.html">选题调研</a>
+              <a download href="archive/2026-12-30-1106-navigation-literature.html">论文与导师</a>
+              <a download href="archive/2026-12-30-1106-navigation-architecture.html">技术方案</a>
+              <a download href="archive/2026-12-30-1106-conventions-index.html">文档约束</a>
+              <a download href="archive/2026-12-30-1106-document.css">样式表</a>
+            </dd>
+          </div>
+          <div>
+            <dt>2026 年 12 月 30 日 · 专题调研前</dt>
+            <dd><a download href="archive/2026-12-30-docs-index.html">文档目录</a></dd>
+          </div>
+          <div>
+            <dt>2026 年 12 月 24 日 · 初稿</dt>
+            <dd>
+              <a download href="archive/2026-12-24-docs-index.html">文档目录</a>
+              <a download href="archive/2026-12-24-graduation-project-research.html">选题调研</a>
+              <a download href="archive/2026-12-24-conventions-index.html">文档约束</a>
+              <a download href="archive/2026-12-24-document.css">样式表</a>
+            </dd>
+          </div>
+        </dl>
+      </details>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <span>Navmind　/　本科毕业设计</span>
+    <a href="#top">返回顶部 ↑</a>
+  </footer>
+</body>
+</html>

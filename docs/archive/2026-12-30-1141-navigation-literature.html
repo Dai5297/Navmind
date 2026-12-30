@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>移动机器人导航论文与上海交大导师方向 | 毕业设计项目</title>
+  <link rel="stylesheet" href="../conventions/document.css?v=20261230-3">
+  <script defer src="../conventions/reading.js?v=20261230-3"></script>
+</head>
+<body id="top" class="reader">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="site-bar">
+    <div class="site-bar-inner">
+      <span class="brand">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="currentColor"/>
+          <path d="M7 24V9l17 14V8" stroke="white" stroke-width="2.7" fill="none" stroke-linejoin="round"/>
+          <circle cx="7" cy="24" r="2.6" fill="#b1edd6"/><circle cx="24" cy="8" r="2.6" fill="white"/>
+        </svg>Navmind
+      </span><span class="current-doc">论文与导师</span>
+      <nav aria-label="文档导航">
+        <ul class="site-nav">
+          <li><a href="../index.html"><span aria-hidden="true">←</span> 返回主页</a></li>
+        </ul>
+      </nav>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="chapters">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M7 5h11M7 10h11M7 15h11M2 5h1M2 10h1M2 15h1"/></svg>章节
+      </button>
+    </div>
+  </div>
+  <div class="doc-layout">
+    <header class="site-header">
+      <p class="kicker">本科毕业设计 · 专题调研</p>
+      <h1>移动机器人导航论文与上海交大导师方向</h1>
+      <p class="lead">调研围绕站点识别、访问顺序和动态避障展开，重点比较现有方法如何校验导航目标、调整行驶速度。</p>
+      <dl class="doc-meta">
+        <div><dt>核对日期</dt><dd><time datetime="2026-12-30">2026年12月30日</time>（上海时间）</dd></div>
+        <div><dt>调研范围</dt><dd>17 篇论文，上海交通大学机械与动力工程学院 6 位教师</dd></div>
+        <div><dt>项目阶段</dt><dd>开题与技术选型，实验尚未开展</dd></div>
+      </dl>
+    </header>
+    <nav class="toc" id="chapters" aria-label="本页目录">
+      <p><strong>本页目录</strong></p>
+      <ol>
+        <li><a href="#decision">研究问题与精读论文</a></li>
+        <li><a href="#faculty">六位教师的研究方向</a></li>
+        <li><a href="#language">中文多站任务与计划校验</a></li>
+        <li><a href="#grounding">地点指称与可达性</a></li>
+        <li><a href="#control">局部控制与强化学习</a></li>
+        <li><a href="#evaluation">动态障碍与闭环评测</a></li>
+        <li><a href="#contribution">实验目标与局限</a></li>
+        <li><a href="#sources">参考文献</a></li>
+      </ol>
+      <a class="to-top" href="#top">返回顶部 ↑</a>
+    </nav>
+    <main id="main" tabindex="-1">
+    <section id="decision" aria-labelledby="decision-title">
+      <h2 id="decision-title">1. 研究问题与精读论文</h2>
+      <p>沿用<a href="graduation-project-research.html#sec-4">选题调研报告的室内分层方案</a>。首版在已知二维地图上固定定位、全局路径规划、局部控制和末端停障。大模型给出有序地点，程序检查能否执行。强化学习只调整局部控制器的速度上限，便于隔离它对任务完成率的影响。</p>
+      <blockquote>
+        <p><strong>主问题</strong>　在同一组多站任务上，面对横穿障碍物，学习限速与固定限速、规则限速相比，能否提高按序无碰撞完成率？如果完成率接近，提前减速能否减少被迫停车时间，代价是什么？</p>
+        <p><strong>配套问题</strong>　当模型交出格式正确的计划时，增加原文地点核对和地图可达性检查，能拦住多少错误，又会误拒多少有效指令？</p>
+      </blockquote>
+      <div class="table-wrap">
+        <table>
+          <caption>四篇核心论文及对应实验</caption>
+          <thead><tr><th scope="col">顺序</th><th scope="col">重点章节</th><th scope="col">实验设计</th></tr></thead>
+          <tbody>
+            <tr><td>1　<a href="https://www.cs.utexas.edu/~xiao/papers/applr.pdf">APPLR</a></td><td>参数动作空间、奖励、表 I 的测试口径</td><td>画出 DWB 和学习器的边界，写出固定、规则、学习三组共同设置。</td></tr>
+            <tr><td>2　<a href="https://www.cs.utexas.edu/~xiao/papers/dynabarn.pdf">DynaBARN</a></td><td>运动轨迹、难度与图 5 分组结果</td><td>两种横穿相位的障碍脚本，以及相同场景跨组复跑的编号表。</td></tr>
+            <tr><td>3　<a href="https://proceedings.mlr.press/v229/liu23d.html">Lang2LTL</a></td><td>第 5 节的指称识别、落地和时序翻译</td><td>给“回桩前先去东门”和“先回桩再去东门”分别标目标序列。</td></tr>
+            <tr><td>4　<a href="https://arxiv.org/html/2603.09961v1">BEACON</a></td><td>第 V 节的可通行距离、直线距离和无效目标</td><td>一张隔墙地图和一对反例，检查离得近是否真的能到。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>项目的算法对照放在运动层，语言层提供独立可测的输入。实现顺序、接口和试验规模见<a href="../plans/navigation-architecture.html">首版技术方案与实验设计</a>。</p>
+    </section>
+
+    <section id="faculty" aria-labelledby="faculty-title">
+      <h2 id="faculty-title">2. 六位教师的研究方向</h2>
+      <p>讨论学习控制先看李潇、董伟，讨论指令落地先看陈刚、陈铭。熊振华团队可帮助说明经典规划的作用，贡亮的指导题目可用于判断本科工作量。更广的师资范围见<a href="graduation-project-research.html#sec-2">原报告第 2 节</a>。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>教师公开研究方向及可借鉴的方法</caption>
+          <thead><tr><th scope="col">教师及系所</th><th scope="col">方向与证据</th><th scope="col">可借鉴的实验方法</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><a href="https://me.sjtu.edu.cn/teacher_directory1/lixiao.html">李潇</a><br>机器人研究所</td>
+              <td>结合学习、最优控制与规划，涉及自动导航和安全执行。与 Belta 的<a href="https://arxiv.org/abs/1903.09885">安全强化学习研究</a>将时序任务和控制障碍函数结合。</td>
+              <td>画出某次横穿时策略建议、DWB 速度、停障后速度三条曲线。说明哪些决策来自学习器，哪些来自安全监督。普通停障不能声称有形式化保证。</td>
+            </tr>
+            <tr>
+              <td><a href="https://me.sjtu.edu.cn/teacher_directory1/chengang.html">陈刚</a><br>机器人研究所</td>
+              <td>动态环境三维感知、空间表征与运动规划。合著 <a href="https://arxiv.org/html/2603.09961v1">BEACON</a>，从语言和多视角观测推测局部可通行目标。教师页列为 IROS 2026 接收。</td>
+              <td>展示同名双门、隔墙近点、被占用停靠点的判别结果。已知地图的地点表无法据此宣称具备开放词汇视觉定位能力。</td>
+            </tr>
+            <tr>
+              <td><a href="https://me.sjtu.edu.cn/teacher_directory1/chenming1.html">陈铭</a><br>生物医学制造与生命质量工程研究所</td>
+              <td>神经符号具身智能、分层推理与控制。<a href="https://doi.org/10.1016/j.jmsy.2026.03.008">动力电池拆解研究</a>结合大语言模型与符号规划，应用场景是工业拆解。</td>
+              <td>演示 JSON 合法但擅自增加回访、次序矛盾或不可达的计划，展示逐层拒绝原因。这里只做有限规则与地图检查。</td>
+            </tr>
+            <tr>
+              <td><a href="https://me.sjtu.edu.cn/teacher_directory1/dongwei1">董伟</a><br>机器人研究所</td>
+              <td>强化学习运动规划与控制、旋翼机器人和协同系统。与陈刚等<a href="https://doi.org/10.1016/j.robot.2022.104081">比较视觉环境表征</a>对导航虚实迁移的影响。</td>
+              <td>若训练预算允许，固定网络和样本量，比较单帧与多帧激光对横穿的响应。此处借用比较方法，仿真结果只说明本环境内的表现。</td>
+            </tr>
+            <tr>
+              <td><a href="https://me.sjtu.edu.cn/teacher_directory1/xiongzhenhua">熊振华</a><br>机器人研究所</td>
+              <td>机电运动控制与机器人技术。<a href="https://me.sjtu.edu.cn/xwzx/67001.html">学院报道</a>和<a href="https://doi.org/10.1007/s41315-022-00255-x">团队论文</a>介绍融合坡度及辐射代价的全局路径规划。</td>
+              <td>把全局代价地图、A* 路径、局部速度叠在一次失败回放中。Navmind 固定通行代价，不研究辐射或坡面风险。</td>
+            </tr>
+            <tr>
+              <td><a href="https://me.sjtu.edu.cn/teacher_directory1/gongliang.html">贡亮</a><br>机电控制与物流装备研究所</td>
+              <td>野外机器人、农业和物流装备等应用。教师页列出 2027 届强化学习与动态避障、2026 届人形机器人建图导航本科题目。</td>
+              <td>借鉴“动态避障”这一可单独验收的任务，准备障碍轨迹和超时案例。这些题目只能说明选题先例，不能用作算法效果依据。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><strong>研究匹配与招生要分开看。</strong> 核对时，<a href="https://me.sjtu.edu.cn/teacher_directory1/chengang.html">陈刚教师页</a>注明 2027 年硕博招生已满。仍可把论文作为研究依据。其他教师的公开方向也不代表有名额或已接受指导。</p>
+      <p><a href="https://me.sjtu.edu.cn/bysj/jxgc/2041.html">李潇指导的 2026 年校企毕设项目展</a>已有自然语言导航与抓取的组合。展页中的 0.2 米是该项目在特定平台上的报告值。Navmind 要自行标定停靠区、地图分辨率和到达阈值，把精力放到分组对照和失败归因。</p>
+    </section>
+
+    <section id="language" aria-labelledby="language-title">
+      <h2 id="language-title">3. 中文多站任务与计划校验</h2>
+      <p><strong>关键区别在于格式、指令含义和可执行性。</strong> “先到东门再回桩”被解析成“先回桩再去东门”时，两个编号都可能合法，路径也都存在。只计 JSON 解析率会漏掉这种失败。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>语言指令解析与任务规划研究</caption>
+          <thead><tr><th scope="col">论文</th><th scope="col">研究方法</th><th scope="col">在本课题中的应用</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://www.mdpi.com/2224-2708/15/6/91">Yang 与 Nishimura，2026</a></td><td>用 6 名中文母语者在 50 张生成地图上给出的 212 条路线指令，评估指令翻译和模拟执行。将格式错误与走错路线分开。</td><td>为同一目标序列写不同说法，拆开统计格式通过、顺序正确、实际到达。论文的城镇路线动作与室内地点编号不同，不能直接比较分数。</td></tr>
+            <tr><td><a href="https://proceedings.mlr.press/v229/liu23d.html">Lang2LTL，2023</a></td><td>分离语言中的指称、环境实体和线性时序逻辑。论文还报告了两处室内环境的实体机器人指令实验。</td><td>保留原文地点短语及有序编号，加入倒装和回访测试。首版只支持有限串行语义，暂不处理“直到”“始终绕开”等约束。</td></tr>
+            <tr><td><a href="https://proceedings.mlr.press/v229/rana23a.html">SayPlan，2023</a></td><td>从三维场景图检索相关信息，用经典路径规划连接地点，并依据场景模拟器反馈修订计划。</td><td>把静态地点目录交给语言层，把连续路径和失败码交给 Nav2。只对输出格式允许一次修正，堵路不授权模型改目标。</td></tr>
+            <tr><td><a href="https://proceedings.mlr.press/v229/ren23a.html">KnowNo，2023</a></td><td>利用校准样本与保形预测判断何时向人求助。</td><td>先用词典中零个、一个、多个候选的明确分支。多候选时问清东门或西门。规则没有论文的统计保证，需同时记录过度澄清。</td></tr>
+            <tr><td><a href="https://doi.org/10.1016/j.jmsy.2026.03.008">Peng 等，2026</a></td><td>在电池拆解中把神经感知、符号世界模型和规划检查结合。</td><td>把“地点已登记、前站完成、路径有效”变成程序可检查的条件，每次拒绝附带原因。没有实现完整 PDDL 规划器。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>应当保留规则对照。</strong> 如果所有测试都写成“先去 A 再去 B”，按连接词切分就可能完成任务。用未参与提示设计的倒装、别称、重复访问及歧义表达，才能判断大模型是否有增益，或只是增加延迟。</p>
+    </section>
+
+    <section id="grounding" aria-labelledby="grounding-title">
+      <h2 id="grounding-title">4. 地点指称与可达性</h2>
+      <p><a href="https://arxiv.org/html/2603.09961v1">BEACON</a> 由四向 RGB-D 观测与关系指令预测局部鸟瞰图上的可通行区域，评测区分直线距离、沿可通行空间的距离和落入结构障碍的比例。<a href="https://arxiv.org/abs/2607.13624">Martínez-Fajardo 等</a>则把物体识别、深度定位和 Nav2 接起来。这两条研究线都要处理“看到物体后站在哪里”。</p>
+      <p>首版把问题限定为“已知地点能否安全接近”。每个地点预标一个停靠位和所属区域，目标取门前的空地。<a href="https://doi.org/10.1007/s41315-022-00255-x">Huang 等</a>展示了不同环境代价如何影响全局选路。这里保留地图与规划分工，只用占据、膨胀和通行约束。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>到达判定可能遗漏的三类错误</caption>
+          <thead><tr><th scope="col">场景</th><th scope="col">容易误判的原因</th><th scope="col">建议判据</th></tr></thead>
+          <tbody>
+            <tr><td>同名双门</td><td>模型给出合法的东门编号，但用户只说了“门口”。</td><td>回查原文短语的候选集。若有多个候选，澄清前不能发车。</td></tr>
+            <tr><td>隔墙近点</td><td>隔断两侧的点在平面上相邻，实际要经远处门洞绕行。</td><td>用离线标注的目标侧区域和可通行栅格最短路复核。能绕行的点仍然可达，完全不连通才判无路。</td></tr>
+            <tr><td>停靠位被占</td><td>规划器可能接受附近的替代终点，动作返回成功却没有完成原目标。</td><td>保存原位姿、路径末点和实际停车点。动态占用只允许有界等待与重算，不能跳到下一站。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>这些测试检验地点消歧、可达性和到达判定。固定地点目录没有预测热图的环节，因此不把这里的正确率与 BEACON 的论文数值横向比较。</p>
+    </section>
+
+    <section id="control" aria-labelledby="control-title">
+      <h2 id="control-title">5. 局部控制与强化学习</h2>
+      <h3>5.1 选择学习限速档位的理由</h3>
+      <p><a href="https://www.cs.utexas.edu/~xiao/papers/applr.pdf">APPLR</a> 在既有 DWA 局部规划器上用 TD3 动态调参，训练和保留测试分别用 250、50 个环境。论文表 I 中测试组的平均通行时间为 23.69 秒，对照组为 26.70 秒。作者报告改善 11.2%，失败试验按 50 秒上限加 20 秒罚时计入。作者还用了 500 个 CPU 并行采样。这些条件决定了数字的解释范围。</p>
+      <p>Navmind 只借鉴“在参数空间学习”这一点。让 <a href="https://arxiv.org/abs/1707.06347">PPO</a> 在三个正数档位中选择，DWB 继续采样、评估局部轨迹。把目标改为“横穿时是否提前降档、离开后是否及时恢复”，可以画时序图，也能与人工规则做逐场景对照。三档、PPO 与 Nav2 都是项目自己的选择。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>三种局部控制方案比较</caption>
+          <thead><tr><th scope="col">路线</th><th scope="col">决策权及新增成本</th><th scope="col">首版取舍</th></tr></thead>
+          <tbody>
+            <tr><td>固定或规则限速</td><td>人工给定速度上限或按激光间距换档，容易解释和复现。</td><td>两者都保留。规则组能检验学习到的行为能否由简单阈值替代。</td></tr>
+            <tr><td>学习限速</td><td>策略根据短时激光和自身运动调整上限，沿用同一局部轨迹生成器。</td><td>主实验。只影响局部速度，无法自行寻找绕路拓扑。观察低档限制转向是否导致窄道超时。</td></tr>
+            <tr><td>直接学习线、角速度</td><td><a href="https://arxiv.org/abs/1808.03841">Fan 等</a>用传感器输入生成运动指令，涉及策略训练、不同情形的控制切换和安全验证。</td><td>作为扩展。一旦更换整个控制器，轨迹产生方式也变了，很难将差异单独归因于限速。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>5.2 影响限速效果的两个因素</h3>
+      <ul>
+        <li><strong>停障变少，任务却变慢。</strong> 策略可能始终低速。同时比较完成率、用时、档位占比、真实接触和停障时长。<a href="https://arxiv.org/abs/1903.09885">Li 与 Belta</a>把安全约束单独处理，本项目也保留独立停障，奖励中的碰撞惩罚无法替代该模块。</li>
+        <li><strong>瞬时距离相近，运动趋势不同。</strong> 静止纸箱和即将横穿的障碍在单帧上可能接近。借用<a href="https://doi.org/10.1016/j.robot.2022.104081">陈刚、董伟等</a>控制其他条件比较输入表征的思路，以单帧重复填充替换三帧历史，检验时序信息。原研究处理视觉输入。</li>
+      </ul>
+    </section>
+
+    <section id="evaluation" aria-labelledby="evaluation-title">
+      <h2 id="evaluation-title">6. 动态障碍与闭环评测</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>导航评测方法与实验偏差</caption>
+          <thead><tr><th scope="col">依据</th><th scope="col">论文中的设计</th><th scope="col">本项目要避免的偏差</th></tr></thead>
+          <tbody>
+            <tr><td><a href="https://www.cs.utexas.edu/~xiao/papers/dynabarn.pdf">DynaBARN，2022</a></td><td>按动态障碍的轨迹和难度分层，提供 60 个预设环境。简单场景里 DWA 的成功率略高于 TD3。</td><td>分别列出空旷、窄道和动态横穿结果。保留经典方法胜出的样例，静止障碍不计作动态案例。</td></tr>
+            <tr><td><a href="https://www.roboticsproceedings.org/rss21/p092.html">Arena 5.0，2025</a></td><td>在 ROS 2 社会导航框架中生成多种场景，比较导航策略和人机交互相关指标。</td><td>复用场景分层思想，首版的障碍物按脚本运动。与移动圆柱保持距离不能证明对真实行人友好。</td></tr>
+            <tr><td><a href="https://www.mdpi.com/1424-8220/26/2/608">Das 等，2026</a></td><td>以 TurtleBot4 仿真串联自然语言、JSON 与 Nav2，区分模型延迟、解析以及导航结果。</td><td>独立记录语言耗时和运动耗时。先用人工标注任务做控制对照，再接真实模型输出，避免把解析错误算给控制器。</td></tr>
+            <tr><td><a href="https://www.mdpi.com/2218-6581/15/10/186">ROSNavBench，2026</a></td><td>编排规划器与控制器组合的重复实验，比较仿真与实体部署下的性能。</td><td>固定控制器组合、地图和参数，逐次保存配置。若后续有真机，另做结果表，不能混合汇总。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>可直接参考的公开数据和代码</h3>
+      <ul>
+        <li><a href="https://github.com/yuk1nishimura/zh-route2command/">zh-route2command 中文语料与评测脚本</a>按地图分成 126 条训练、21 条验证和 65 条测试样本。适合参考如何保存指令、标准答案与实际执行记录，Navmind 的室内站点编号仍需独立标注。</li>
+        <li><a href="https://github.com/riotu-lab/ROSNavBench">ROSNavBench 仓库</a>列出了 ROS 2 Jazzy 环境要求。优先参考它的重复运行、数据采集和结果汇总方式，另行补充语言层的原句与校验日志。</li>
+      </ul>
+      <p>可直接查阅 <a href="https://people.cs.gmu.edu/~xiao/Research/DynaBARN/DynaBARN.html">DynaBARN 场景与代码入口</a>和 <a href="https://www.cs.utexas.edu/~xiao/Research/APPL/APPL.html">APPL 系列方法与实现入口</a>。现阶段只借鉴设计，未验证原代码与本项目 ROS 2 版本的兼容性。</p>
+    </section>
+
+    <section id="contribution" aria-labelledby="contribution-title">
+      <h2 id="contribution-title">7. 实验目标与局限</h2>
+      <ol>
+        <li><strong>中文多站指令与失败样例。</strong> 定义目标序列、澄清和拒绝三类答案，公开词典版本和标注规则，按相同提示的输出比较逐层校验。若误拒显著增加，需要解释具体规则的代价。</li>
+        <li><strong>局部速度决策的可控对照。</strong> 在同一 DWB 控制器上测三种上限策略，以保留场景中的配对差异判断收益。若三档规则与 PPO 持平，优先部署简单规则，论文分析学习策略在哪种相位或通道失效。</li>
+        <li><strong>完整失败链。</strong> 每次任务保存原句、计划、路径、速度、停止原因与真值。最后一站到达但漏了第一站，整条任务仍判失败。</li>
+      </ol>
+      <p>已有工作分别覆盖中文路线翻译、任务落地、自动调参和导航评测。本项目采用现有分层架构，限速策略的效果有待实验验证。具体分组见<a href="../plans/navigation-architecture.html#experiments">实验设计</a>。</p>
+    </section>
+
+    <section id="sources" aria-labelledby="sources-title">
+      <h2 id="sources-title">8. 参考文献</h2>
+      <p>按正文顺序列出题名及原文入口。定向检索中文指令翻译、语言目标落地、局部规划器调参、动态避障评测等主题，优先采用会议论文集、期刊、作者公开全文和学院教师页。此处为选题所需的代表性样本，未做穷尽式系统综述。按 arXiv 版本引用的条目只说明本次查阅版本。</p>
+      <ol class="source-list">
+        <li id="ref-1">Yang, R. &amp; Nishimura, Y. <a href="https://www.mdpi.com/2224-2708/15/6/91" lang="en">A Model-Class Comparison of Large Language Models for Translating Chinese Route Instructions into Robot Command Sequences</a>. JSAN, 15(6), 91, 2026. <a href="https://doi.org/10.3390/jsan15060091">DOI 记录</a></li>
+        <li id="ref-2">Liu, J. X. 等. <a href="https://proceedings.mlr.press/v229/liu23d.html" lang="en">Grounding Complex Natural Language Commands for Temporal Tasks in Unseen Environments</a>. CoRL, 2023. <a href="https://proceedings.mlr.press/v229/liu23d/liu23d.pdf">全文</a></li>
+        <li id="ref-3">Rana, K. 等. <a href="https://proceedings.mlr.press/v229/rana23a.html" lang="en">SayPlan: Grounding Large Language Models using 3D Scene Graphs for Scalable Robot Task Planning</a>. CoRL, 2023.</li>
+        <li id="ref-4">Ren, A. Z. 等. <a href="https://proceedings.mlr.press/v229/ren23a.html" lang="en">Robots That Ask For Help: Uncertainty Alignment for Large Language Model Planners</a>. CoRL, 2023.</li>
+        <li id="ref-5">Peng, Y. 等. <a href="https://doi.org/10.1016/j.jmsy.2026.03.008" lang="en">Industrial-grade trustworthy embodied system for power battery disassembly based on the disassembly NeuroSymbolic World Model</a>. Journal of Manufacturing Systems, 86, 247–263, 2026.</li>
+        <li id="ref-6">Gao, X., Chen, G. &amp; Alonso-Mora, J. <a href="https://arxiv.org/html/2603.09961v1" lang="en">BEACON: Language-Conditioned Navigation Affordance Prediction under Occlusion</a>. arXiv 2603.09961, 2026. <a href="https://arxiv.org/abs/2603.09961">摘要与版本</a></li>
+        <li id="ref-7">Martínez-Fajardo, J. 等. <a href="https://arxiv.org/abs/2607.13624" lang="en">From Language to Navigation Goals: A Vision-Language Approach for Semantic Navigation of Mobile Robots Using RGB-D Perception</a>. arXiv 2607.13624, 2026.</li>
+        <li id="ref-8">Huang, Y. 等. <a href="https://doi.org/10.1007/s41315-022-00255-x" lang="en">Autonomous navigation of mobile robot in radiation environment with uneven terrain</a>. International Journal of Intelligent Robotics and Applications, 7, 497–509, 2023.</li>
+        <li id="ref-9">Xu, Z. 等. <a href="https://www.cs.utexas.edu/~xiao/papers/applr.pdf" lang="en">APPLR: Adaptive Planner Parameter Learning from Reinforcement</a>. ICRA, 2021. <a href="https://arxiv.org/abs/2011.00397">摘要</a></li>
+        <li id="ref-10">Schulman, J. 等. <a href="https://arxiv.org/abs/1707.06347" lang="en">Proximal Policy Optimization Algorithms</a>. arXiv 1707.06347, 2017.</li>
+        <li id="ref-11">Fan, T. 等. <a href="https://arxiv.org/abs/1808.03841" lang="en">Fully Distributed Multi-Robot Collision Avoidance via Deep Reinforcement Learning for Safe and Efficient Navigation in Complex Scenarios</a>. arXiv 1808.03841, 2018.</li>
+        <li id="ref-12">Li, X. &amp; Belta, C. <a href="https://arxiv.org/abs/1903.09885" lang="en">Temporal Logic Guided Safe Reinforcement Learning Using Control Barrier Functions</a>. arXiv 1903.09885, 2019.</li>
+        <li id="ref-13">Chen, G. 等. <a href="https://doi.org/10.1016/j.robot.2022.104081" lang="en">What should be the input: Investigating the environment representations in sim-to-real transfer for navigation tasks</a>. Robotics and Autonomous Systems, 153, 104081, 2022.</li>
+        <li id="ref-14">Nair, A. 等. <a href="https://www.cs.utexas.edu/~xiao/papers/dynabarn.pdf" lang="en">DynaBARN: Benchmarking Metric Ground Navigation in Dynamic Environments</a>. SSRR, 2022. <a href="https://doi.org/10.1109/SSRR56537.2022.10018758">会议出版记录</a></li>
+        <li id="ref-15">Kästner, L. 等（按会议页面署名）. <a href="https://www.roboticsproceedings.org/rss21/p092.html" lang="en">Demonstrating Arena 5.0: A Photorealistic ROS2 Simulation Framework for Developing and Benchmarking Social Navigation</a>. RSS, 2025.</li>
+        <li id="ref-16">Das, M. 等. <a href="https://www.mdpi.com/1424-8220/26/2/608" lang="en">Latency-Aware Benchmarking of Large Language Models for Natural-Language Robot Navigation in ROS 2</a>. Sensors, 26(2), 608, 2026. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12846292/">PMC 全文</a> · <a href="https://doi.org/10.3390/s26020608">DOI 记录</a></li>
+        <li id="ref-17">Alahmed, F. 等. <a href="https://www.mdpi.com/2218-6581/15/10/186" lang="en">ROSNavBench: An Automated Benchmarking Framework for Systematic Planner–Controller Selection in Mobile Robotics</a>. Robotics, 15(10), 186, 2026. <a href="https://doi.org/10.3390/robotics15100186">DOI 记录</a></li>
+      </ol>
+      <p>教师单位、研究方向和本科项目证据分别链接在<a href="#faculty">第 2 节</a>。技术参数与软件版本依据见<a href="../plans/navigation-architecture.html#stack">方案中的官方接口资料</a>。</p>
+    </section>
+    </main>
+    <footer class="site-footer">
+      <a href="../index.html">← 返回主页</a>
+      <a href="#top">返回顶部 ↑</a>
+    </footer>
+  </div>
+</body>
+</html>

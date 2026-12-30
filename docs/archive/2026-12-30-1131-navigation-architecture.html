@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>导航系统技术方案与实验设计 | 毕业设计项目</title>
+  <link rel="stylesheet" href="../conventions/document.css?v=20261230-2">
+  <script defer src="../conventions/reading.js?v=20261230-2"></script>
+</head>
+<body id="top" class="reader">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="site-bar">
+    <div class="site-bar-inner">
+      <span class="brand">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="currentColor"/>
+          <path d="M7 24V9l17 14V8" stroke="white" stroke-width="2.7" fill="none" stroke-linejoin="round"/>
+          <circle cx="7" cy="24" r="2.6" fill="#b1edd6"/><circle cx="24" cy="8" r="2.6" fill="white"/>
+        </svg>Navmind
+      </span><span class="current-doc">技术方案</span>
+      <nav aria-label="文档导航">
+        <ul class="site-nav">
+          <li><a href="../index.html"><span aria-hidden="true">←</span> 返回主页</a></li>
+        </ul>
+      </nav>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="chapters">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M7 5h11M7 10h11M7 15h11M2 5h1M2 10h1M2 15h1"/></svg>章节
+      </button>
+    </div>
+  </div>
+  <div class="doc-layout">
+    <header class="site-header">
+      <p class="kicker">本科毕业设计 · 首版方案</p>
+      <h1>导航系统技术方案与实验设计</h1>
+      <p class="lead">单台差速移动机器人在已知室内地图上执行多站导航任务。大模型解析站点顺序，Nav2 规划路径并控制行驶速度，强化学习策略调节速度上限。</p>
+      <dl class="doc-meta">
+        <div><dt>编写日期</dt><dd><time datetime="2026-12-30">2026年12月30日</time>（上海时间）</dd></div>
+        <div><dt>状态</dt><dd>建议作为开题和实现依据，尚未部署、训练或实测</dd></div>
+        <div><dt>验证范围</dt><dd>仿真优先，硬件、算力与正式题目待确认</dd></div>
+      </dl>
+    </header>
+    <nav class="toc" id="chapters" aria-label="本页目录">
+      <p><strong>本页目录</strong></p>
+      <ol>
+        <li><a href="#scope">题目与设计决策</a></li>
+        <li><a href="#architecture">系统结构和数据流</a></li>
+        <li><a href="#stack">技术栈与版本核对</a></li>
+        <li><a href="#task">任务接口与异常处理</a></li>
+        <li><a href="#policy">固定、规则和学习限速</a></li>
+        <li><a href="#safety">停障与故障注入</a></li>
+        <li><a href="#experiments">实验分组与判据</a></li>
+        <li><a href="#delivery">进度安排与备选方案</a></li>
+      </ol>
+      <a class="to-top" href="#top">返回顶部 ↑</a>
+    </nav>
+    <main id="main" tabindex="-1">
+    <section id="scope" aria-labelledby="scope-title">
+      <h2 id="scope-title">1. 题目与设计决策</h2>
+      <blockquote><p><strong>建议题目</strong>　基于大模型任务分解与强化学习自适应限速的室内移动机器人多目标导航研究</p></blockquote>
+      <p>若已登记原题《基于大模型与强化学习的移动机器人自主导航及任务规划研究》，可在任务书中明确以下范围。首版只处理 1 至 4 个有明确先后关系的已登记站点，完成定义为按序停靠。暂不做未知场景探索、自由物体搜索、抓取或多机协同。</p>
+      <p>沿用<a href="../research/graduation-project-research.html#sec-4">原报告的分层路线</a>，把“强化学习输出线速度与角速度”改为“强化学习调节 DWB 限速比例”。这样三个实验组只需更换一个决策模块。依据是 <a href="../research/navigation-literature.html#control">APPLR 的参数学习思路与直接控制的对比</a>。实验仍需回答学习限速能否胜过一条简单规则。</p>
+      <p class="note"><strong>第一项交付</strong>　在一张已知地图上，人工指定“东门 → 充电桩”，让机器人逐站停稳。保存原目标、真值轨迹、接触事件和一次故障停车记录。这个闭环可重复后再接语言模型和强化学习。</p>
+    </section>
+
+    <section id="architecture" aria-labelledby="architecture-title">
+      <h2 id="architecture-title">2. 系统结构和数据流</h2>
+      <pre aria-label="任务、运动、停车和记录通道"><code>01  任务    中文指令 → 大模型 → 有序地点编号
+            ├─ 歧义或无效 → 澄清或拒绝，保持停车
+            └─ 原文、地点、路径均通过 → 任务状态机逐站发送 NavigateToPose
+
+02  导航    地图 + 激光定位 → NavFn A* → 全局路径 → DWB → 候选速度
+    限速    激光 + 里程计 → 固定 / 规则 / PPO → SpeedLimit → DWB
+
+03  执行    DWB → cmd_vel_nav → 速度平滑器 → cmd_vel_smoothed
+            ↓
+            许可门控（失联置零）→ cmd_vel_gated
+            ↓
+            Collision Monitor（激光停障）→ cmd_vel → 带超时停车的仿真底盘
+
+04  反馈    动作结果 + 估计位姿 + 停稳检测 → 任务状态机 → 下一站或终止
+    评测    任务日志 + 路径 + 档位 + 各级速度 + 接触事件 + 仿真真值 → 逐次评分</code></pre>
+      <p>运行时只启用一种限速策略。大模型推理在下发任务之前完成，不进入控制循环。真值只进入评测和训练奖励，部署时的策略观测、定位、目标检查都不能读取仿真真值。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>软件模块及职责（暂定）</caption>
+          <thead><tr><th scope="col">模块</th><th scope="col">输入与职责</th><th scope="col">输出与验收证据</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>navmind_tasks</code><br>自研，Python</th><td>中文、地点表版本、模型响应。负责规则基线、严格解析、消歧、预检和逐站执行。</td><td>任务事件及 Nav2 动作请求。非法输入、歧义地点和失败状态不得触发下一站。</td></tr>
+            <tr><th scope="row"><code>navmind_bringup</code><br>集成配置</th><td>仿真世界、地图、机器人模型、坐标变换、Nav2 参数和启动文件。</td><td>激光、里程计、定位、路径和候选速度。独立验证地图与实体位置对齐。</td></tr>
+            <tr><th scope="row"><code>navmind_speed</code><br>自研策略与训练环境</th><td>时序激光、里程计和上一档位，三种策略复用同一观测处理和消息发布。</td><td>仅能请求速度上限，记录输入时间、档位、推理耗时与心跳。</td></tr>
+            <tr><th scope="row"><code>navmind_guard</code><br>自研监督，复用停障</th><td>检查运动许可、数据新鲜度和任务状态。许可丢失时将平滑后的速度置零，再交末端监控。</td><td>许可状态、故障码、停障前后速度。通过断流与取消测试确认没有旁路。</td></tr>
+            <tr><th scope="row"><code>navmind_eval</code><br>自研评测</th><td>按场景与随机种子重置环境，订阅事件，记录 rosbag2 和逐次结果。</td><td>同一编号可回放，汇总表能追溯到单次试验。原始数据和汇总结果分开保存。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="stack" aria-labelledby="stack-title">
+      <h2 id="stack-title">3. 技术栈与版本核对</h2>
+      <div class="table-wrap">
+        <table>
+          <caption>仿真环境与软件版本</caption>
+          <thead><tr><th scope="col">环节</th><th scope="col">采用方案</th><th scope="col">配置要点</th></tr></thead>
+          <tbody>
+            <tr><td>运行环境</td><td>Ubuntu 24.04、ROS 2 Jazzy、Gazebo Harmonic、ros_gz、RViz 2。</td><td>按<a href="https://gazebosim.org/docs/latest/ros_installation/">官方版本组合</a>建独立 Linux 环境。若开发机是 Apple 芯片的 Mac，先在可用的 Ubuntu 主机或虚拟机验收无界面仿真、激光和时钟。初期按无独立显卡的条件安排测试。</td></tr>
+            <tr><td>仿真与定位</td><td>从 <a href="https://github.com/ros-navigation/navigation2/blob/jazzy/nav2_bringup/launch/tb3_simulation_launch.py">Jazzy 的 TurtleBot3 Waffle 示例</a>起步。静态地图、Map Server、<a href="https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/others/configuring_amcl/">AMCL</a>、二维激光和轮式里程计。</td><td>统一 <code>use_sim_time</code>。验证 <code>map → odom → base_link → laser</code> 变换，按实际模型保留中间坐标系。已知地图阶段不开在线 SLAM。</td></tr>
+            <tr><td>路径与控制</td><td><a href="https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/planners_plugins/configuring_navfn/">NavFn</a> 显式设 <code>use_astar: true</code>、<code>tolerance: 0.0</code>、<code>allow_unknown: false</code>。控制器选 <a href="https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/controller_plugins/dwb_controller/">DWB</a>。</td><td>NavFn 默认采用 Dijkstra，目标容差默认 0.5 米。<a href="https://github.com/ros-navigation/navigation2/blob/jazzy/nav2_bringup/params/nav2_params.yaml">核对时的示例参数</a>使用 MPPI，须显式配置 <code>dwb_core::DWBLocalPlanner</code>、轨迹评分器和差速约束。单独配置到达判定容差。</td></tr>
+            <tr><td>中文任务层</td><td>Python、rclpy、Pydantic 严格模式。首测 <a href="https://huggingface.co/Qwen/Qwen3-4B-Instruct-2507">Qwen3-4B-Instruct-2507</a>（<a href="https://modelscope.cn/models/Qwen/Qwen3-4B-Instruct-2507/summary">魔搭模型页</a>），独立进程推理，规则解析作为对照。</td><td>模型是候选，先测可用内存、响应延迟与开发集表现。冻结模型修订号、精度、推理后端、解码设置和提示词。模型离线时拒绝模型任务，规则演示需单独标记。</td></tr>
+            <tr><td>学习与记录</td><td>Gymnasium 接口、PyTorch、<a href="https://stable-baselines3.readthedocs.io/en/master/modules/ppo.html">Stable-Baselines3 PPO</a>，多层感知机，离散动作。用 rosbag2 配合 JSONL 保存试验事件。</td><td>先以 CPU 做短训练并测样本吞吐。冻结依赖版本、场景文件、地点表和策略权重摘要，确保模型推理不会拖慢导航循环。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>分支和在线文档会更新。首次跑通后记录实际安装的 ROS 软件包版本、桥接的话题类型和配置快照。示例启动文件只提供起点，需另接许可门控、接触传感器、真值记录和场景复位。</p>
+    </section>
+
+    <section id="task" aria-labelledby="task-title">
+      <h2 id="task-title">4. 任务接口与异常处理</h2>
+      <h3>4.1 一条指令如何变成动作</h3>
+      <p>输入“回充电桩之前，先去实验室东门”。以下为期望输出样例，尚未调用模型。模型只能选择执行、澄清或拒绝。执行分支中每一步要保留可在原句中找到的地点短语。</p>
+      <pre><code>{
+  "decision": "execute",
+  "steps": [
+    {"action": "visit", "mention": "实验室东门", "place_id": "lab_east"},
+    {"action": "visit", "mention": "充电桩", "place_id": "dock"}
+  ]
+}</code></pre>
+      <p>地点表按 <code>map_version + place_id</code> 索引，保存别称、停靠位 <code>(x, y, yaw)</code>、目标侧区域和允许误差。由人工在地图上标定。回桩任务以机器人停在充电桩前为终点，不涉及自动充电。</p>
+      <ol>
+        <li><strong>检查格式。</strong> 输入设长度上限并拒绝空串。按 <code>decision</code> 使用互斥模式。执行分支仅接受 1 至 4 个 <code>visit</code>，禁额外字段、坐标、脚本及行为树路径。另两分支只能返回原因和待澄清短语。格式错最多重试一次。</li>
+        <li><strong>核对原句。</strong> 以最长别称匹配提取地点，逐一核对原文、候选编号、出现次数和可识别的前后关系。允许明确要求的回访。未知地点、否定绕行、条件分支和未支持的动作不得默认为去最近的已知点。歧义先澄清，整条指令确认后再发车。</li>
+        <li><strong>检查路径。</strong> 对“当前位姿 → 东门 → 充电桩”逐段调用 <a href="https://github.com/ros-navigation/navigation2/blob/jazzy/nav2_msgs/action/ComputePathToPose.action">ComputePathToPose</a>。首段使用当前位姿，后续段指定上一站并设 <code>use_start=true</code>。检查地图版本、足迹占用、路径非空和末点与原目标相符。预检通过只代表当时可规划，出发前按实测起点重查。</li>
+        <li><strong>逐站执行。</strong> 状态机一次只发送一个 <a href="https://github.com/ros-navigation/navigation2/blob/jazzy/nav2_msgs/action/NavigateToPose.action">NavigateToPose</a>，由程序构造 <code>map</code> 下的位姿和固定行为树。动作成功后，核对定位、停稳时间、目标侧和位置误差，全部满足才切到下一站。</li>
+      </ol>
+      <p>程序只能核对已定义的语言规则。模型若生成语法正确、路径存在但语义错序的计划，仍可能通过。以人工标注独立评分，将这类错漏计入误放行。</p>
+      <h3>4.2 异常处理流程</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>异常情况下的预期行为与记录项</caption>
+          <thead><tr><th scope="col">输入或事件</th><th scope="col">决策</th><th scope="col">复核记录</th></tr></thead>
+          <tbody>
+            <tr><td>“去门口”，地点表里有东、西两扇门</td><td>请求澄清，保留两个候选，不发导航动作。</td><td>原文、候选集、导航动作数量应为零。</td></tr>
+            <tr><td>“先去东门，再去库房”，库房未登记</td><td>整单拒绝，不能先走完第一段。</td><td>失败所在步骤、未知地点、发车次数。</td></tr>
+            <tr><td>第二站执行时通路临时被挡</td><td>保持停障，等待后对原目标重新规划。任务级只重试一次，计入原时限。持续封堵则终止。</td><td>区分路径无解、传感器故障、导航超时。禁止默默更换目标。</td></tr>
+            <tr><td>收到取消、定位丢失、策略进程断连</td><td>先关运动许可，同时取消动作。未停车或旧动作未结束时禁止发出新任务。</td><td>取消请求、末端零速、实测停稳时间和重新授权事件。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="policy" aria-labelledby="policy-title">
+      <h2 id="policy-title">5. 固定、规则和学习限速</h2>
+      <p>三个组复用同一 <a href="https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/core_servers/controller_server/">Controller Server</a>，都向 <code>speed_limit</code> 发送 <code>nav2_msgs/msg/SpeedLimit</code>。初选每 0.5 秒决策一次，DWB 按 20 Hz 运行。档位为 40%、70%、100%，百分比基于同一套已标定速度上限。频率和档位均为仿真初值。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>三组限速策略及对照条件</caption>
+          <thead><tr><th scope="col">组别</th><th scope="col">决策过程</th><th scope="col">公平性要求</th></tr></thead>
+          <tbody>
+            <tr><td>A　固定</td><td>在验证集上分别试三档。先排除明显碰撞风险，再按完成率、耗时择优，全程保持该档。</td><td>公布各档验证结果，不故意用表现最差的档位作为基线。</td></tr>
+            <tr><td>B　规则</td><td>用前方与左右前侧扇区的最小净距分三级。本周期直接发出降档请求，升档须高于对应阈值加回差并持续两个决策周期。</td><td>以速度、制动距离和传感器噪声定阈值范围，在验证集调参。与 C 共用观测预处理和档位。</td></tr>
+            <tr><td>C　学习</td><td>PPO 输出离散动作 0、1、2。程序将动作索引映射为消息值 40、70、100，评测用确定性预测。</td><td>训练只读训练场景。验证集选权重，锁定后进测试集。不得按测试结果重新选模型。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><strong>务必区分动作索引和实际消息。</strong> <a href="https://github.com/ros-navigation/navigation2/blob/jazzy/nav2_msgs/msg/SpeedLimit.msg">SpeedLimit 消息定义</a>中，数值 0 表示解除限速。这里固定 <code>percentage=true</code> 并只接受三种正值。<a href="https://api.nav2.org/nav2-jazzy/html/kinematic__parameters_8cpp_source.html">Jazzy DWB 源码</a>显示比例也会缩小最大角速度。要测低档转弯、近目标对姿和降档时的实际制动过程，上限变化不等于瞬时真实速度变化。</p>
+      <h3>5.1 训练环境</h3>
+      <ul>
+        <li><strong>观测。</strong> 将有效激光角域等分 24 个扇区，每区取经量程裁剪的最近距离。按仿真时间取最近 3 帧，拼接归一化线速度、角速度和前一档的独热编码，共 77 维。缺测、无回波和整帧过期分别处理。无法确认有效覆盖时关闭运动许可。</li>
+        <li><strong>动作。</strong> 离散选档，无坐标、转向角或轮速输出。每回合先关门控、清历史和旧限速，统一上一档位编码。等数据齐全后发送本组首档，确认限速链路就绪后放行。DWB、平滑、门控和监控在训练与评测时保持一致。</li>
+        <li><strong>奖励。</strong> 每站以冻结静态栅格上到原目标的最短路剩余距离作进度势函数。跨站时重置，避免切换目标或重规划产生虚假收益。真值只供环境算奖和终止判定。</li>
+      </ul>
+      <pre aria-label="奖励初始定义"><code>r = w₁ × (上步剩余距离 − 本步剩余距离)
+    − w₂ × 步长 − w₃ × 过近程度 − w₄ × 是否换档
+    + w₅ × 首次按序到站 − w₆ × 任务失败 − w₇ × 发生碰撞</code></pre>
+      <p>各权重取正值。先统一距离与时间尺度，过近程度取警戒净距的正缺口并归一化。用静止、盲目高速、反复换档、顺利到站四条脚本检查奖励排序，确保停车拖到超时无法获益。超时、无进展、主动放弃、碰撞等失败在终止时统一扣一次失败代价，碰撞另加一次风险代价。成功到站的奖励每个步骤只给一次。基础设施故障单独标记，训练时丢弃损坏的样本并记录原因。安全停障独立生效。</p>
+      <h3>5.2 小规模试训与预算</h3>
+      <p>以同一 Gazebo 环境封装 <code>reset</code> 和 <code>step</code>。复位机器人、障碍相位、代价地图与任务，清除跨回合历史并等待定位稳定。训练用 <a href="https://github.com/gazebosim/gz-msgs/blob/gz-msgs10/proto/gz/msgs/world_control.proto">Gazebo WorldControl</a> 的暂停和多步推进机制，每次只推进一个决策周期，等待 <code>/clock</code> 和传感器回调追上，记录实际时间差。批量更新或复位时关闭许可并暂停物理推进，恢复前按当前位姿重新确认许可。导航按仿真时钟运行，监督进程另用单调时钟检测失联，显式区分训练暂停与故障。先跑 2,000 步估算吞吐，再决定正式预算。以 0.5 秒一步计算，10 万步约为 13.9 小时仿真时间，实际耗时还取决于实时因子和复位开销。</p>
+      <p>优先跑完一个固定预算的训练种子。算力允许时增至三个，分别报告结果。若只有一次训练，只能说明该权重在保留场景的表现。不要借多个测试场景声称训练过程稳定。</p>
+    </section>
+
+    <section id="safety" aria-labelledby="safety-title">
+      <h2 id="safety-title">6. 停障与故障注入</h2>
+      <p>以 <a href="https://github.com/ros-navigation/navigation2/blob/jazzy/nav2_bringup/launch/navigation_launch.py">Jazzy 启动文件</a>为基线。统一速度消息类型，首版按 Jazzy 的 <code>Twist</code> 配置并核对桥接。将平滑器输出接许可门控，把监控器的 <code>cmd_vel_in_topic</code> 改成 <code>cmd_vel_gated</code>。依<a href="https://docs.nav2.org/jazzy/tutorials/general_tutorials/using_collision_monitor/using_collision_monitor/">官方接线说明</a>，最终 <code>cmd_vel</code> 只能由 Collision Monitor 发布。关闭自主倒车和旋转恢复，避免其他行为绕开实验限速。</p>
+      <p>许可默认关闭。任务有效、定位正常、扫描有效、当前策略与门控心跳正常后才放行。<a href="https://docs.nav2.org/jazzy/configuration_and_development/configuration_guide/core_servers/collision_monitor/configuring_collision_monitor_node/">监控器及扫描源</a>的 <code>source_timeout</code> 必须为正，零值会关闭该项超时保护。监控器失联时仍须由底盘侧独立处理指令过期，不能一直沿用最后一次非零速度。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>在仿真中先做故障测试，任一不通过就暂停批量实验</caption>
+          <thead><tr><th scope="col">注入条件</th><th scope="col">预期结果</th><th scope="col">验收方式</th></tr></thead>
+          <tbody>
+            <tr><td>高档运行时障碍进入停车区</td><td>末端速度置零，车辆在标定的制动范围内停稳。</td><td>记录激光时间、零速时间、真实停稳时间及净距，检查接触事件。</td></tr>
+            <tr><td>停止激光、姿态变换失效或策略掉线</td><td>门控撤销许可，任务取消。策略断连后不沿用上个高档继续前进。</td><td>分别注入，记录故障码与超时延迟。数据恢复后旧任务不得自行重启。</td></tr>
+            <tr><td>关闭门控进程或 Collision Monitor</td><td>底盘独立的指令超时机制触发停车。</td><td>确认实际底盘插件支持该功能，否则先在仿真驱动端补超时保护再复验。</td></tr>
+            <tr><td>低档直角弯、换档与跨回合重置</td><td>限速记录与实际转向约束一致，不继承旧档位。</td><td>观察速度、角速度和轨迹是否合法。若低档无法完成转向，调整档位并重做三组验证。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>停车区域以机器人外轮廓为基准，按最高速度下的观测延迟、实测制动距离与余量标定，检查转向扫过的范围。软件监控不具备硬实时安全认证。首版结论限于仿真，真机还需现场制动和硬件急停验证。</p>
+    </section>
+
+    <section id="experiments" aria-labelledby="experiments-title">
+      <h2 id="experiments-title">7. 实验分组与判据</h2>
+      <p>以下数字是便于排期的起始设计。开发集和验证集用于调试，保留测试集只作最终评价。先冻结地图、指令、阈值、障碍脚本、时间预算、软件配置与测试种子，再开始收集测试结果。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>指令解析、导航控制和整机仿真试验</caption>
+          <thead><tr><th scope="col">试验</th><th scope="col">样本和对照</th><th scope="col">首要结果</th></tr></thead>
+          <tbody>
+            <tr><td>L　中文计划</td><td>另备 20 条开发句。保留 60 条测试句，含 36 条可执行、12 条需澄清、12 条应拒绝。按表达模板族隔离。比较规则解析与大模型解析，使用相同的完整校验器。</td><td>三分类混淆矩阵、可执行序列完全匹配率、误放行率、误拒率、模型延迟。完整保留第一次响应与重试结果。</td></tr>
+            <tr><td>N　导航控制</td><td>空旷静态、静态窄道、动态横穿各 20 个保留场景，均为两站任务。每个场景分别跑 A、B、C。人工指定正确目标，基础规模为 60 × 3 = 180 次。</td><td>按序无碰撞完成率，分别报告动态子集和全部场景。配对比较 C 与 B，再比较 C 与 A。</td></tr>
+            <tr><td>E　端到端</td><td>预先从 L 选 12 条有效指令，覆盖顺序、别称与回访，各在一个固定场景运行。另加 6 条歧义或非法指令检查不发车。使用验证阶段预选的控制策略。</td><td>12 条有效任务的完成数、6 条无效输入的错误发车数。失败时回放人工正确计划，只用于定位原因，不覆盖原结果。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>7.1 各项校验规则的效果</h3>
+      <p>为 L 组建立附带地图快照的人工答案。有效句覆盖顺序直述、倒装、别称和明确回访。应拒绝样本包含未知地点、超范围动作和静态不可达。缓存同一份模型响应，离线依次比较“仅结构检查”“再核原句与地点表”“再验地图和路径”。弱校验输出只做离线计分，不得驱动机器人。</p>
+      <ul>
+        <li><strong>完全匹配率</strong>取可执行任务中，决策为执行且站点编号、顺序和重复次数全部正确的条数除以 36。拒绝合法指令也计错。</li>
+        <li><strong>误放行率</strong>取应澄清或拒绝却被允许执行的条数除以 24。另报 36 条可执行任务中错序或错站仍放行的比例。</li>
+        <li><strong>误拒率</strong>取 36 条有效任务中被拒绝或要求不必要澄清的比例。格式失败、模型超时和解析重试分别列出，不能剔除。</li>
+      </ul>
+      <h3>7.2 如何判定导航成功</h3>
+      <p>调试初值为每站 90 秒、平面误差不超过 0.20 米、朝向误差不超过 15°，连续 0.5 秒满足线速度绝对值小于 0.02 米/秒且角速度绝对值小于 0.05 弧度/秒。目标侧区域也必须一致。需根据地图精度、停靠区域和底盘试跑冻结阈值。运行中用估计位姿判定，离线用独立真值复核。</p>
+      <ul>
+        <li><strong>任务成功率</strong>取全部站点按序停稳、各站未超时、全程无碰撞且无系统中断的任务数除以预先排定的全部有效任务数。跳站、错站和定位误报均计失败。N 组每个策略每次完整测评以 60 为分母，E 组有效指令以 12 为分母。预检误拒、未发车、启动超时和中断都要入表，基础设施故障在主表计失败并单列原因。补跑可另列分析，不能替换失败。</li>
+        <li><strong>碰撞与间距</strong>用 <a href="https://gazebosim.org/docs/harmonic/sensors/">Gazebo 接触传感器</a>覆盖车体与障碍或墙体之间的接触，排除正常轮地接触。用<a href="https://gazebosim.org/api/sim/8/classgz_1_1sim_1_1systems_1_1PosePublisher.html">仿真位姿</a>和几何外轮廓计算最小净距，先标定 <code>world → map</code>。记录有碰撞的任务比例，不能用停障次数替代碰撞。</li>
+        <li><strong>时间与路径</strong>在两种策略都成功的同一场景上比较实际路径长度和运动用时，同时列出配对数量、全部超时及失败数。若两组成功样本很少重合，避免只凭成功用时下结论。</li>
+        <li><strong>停障与降速</strong>分开计数门控故障、策略主动降档和监控器强制停车。记录连续停障段数与总时长，碰撞率升高时不能仅以停车减少为由推荐学习组。</li>
+      </ul>
+      <h3>7.3 实验复现与结果分析</h3>
+      <p>训练、验证和测试按地图布局及障碍脚本族隔离，不能只换随机数。三组同场景共享起点、站点、机器人几何、限速范围、地图、导航参数和初始相位。动态脚本由放行后的仿真时间驱动，改变横穿速度与起步时刻。按种子轮换各组顺序，每次完整重置。固定全局规划算法与配置，允许环境反馈造成实际路径变化。</p>
+      <p>预设主比较为动态组 C 对 B。用同一场景成功记 1、失败记 0，计算每对差值的平均数，给出两组各自单独成功的场景数。按场景成对重采样估计 95% 区间，跨场景汇总时分层抽样。动态组每多成功一次相差 5 个百分点，样本少时同时展示原始计数。区间含零或重采样退化时，报告证据不足，不能据此宣称两组等效。若扩至 3 个独立训练种子，A、B 各 60 次，C 共 180 次，合计 300 次，避免把同一场景重复当成独立样本。</p>
+      <pre aria-label="单次实验的最小记录字段"><code>run_id  scene_id  map_version  seed  policy  train_seed  config_hash
+instruction_id  expected_steps  predicted_steps  decision  model_ms
+goal_index  goal_pose  path_end  stop_pose  pose_error  yaw_error
+sim_time  speed_limit  cmd_before_guard  cmd_final  min_clearance
+contact  stop_seconds  goal_status  first_failure  bag_path</code></pre>
+      <p>记录每个站点的事件时间和任务的首个失败原因。建议首批保留三段回放，分别说明错序、障碍横穿时的提前降档、窄道中过度保守。若某类现象未出现，就报告实际结果。</p>
+    </section>
+
+    <section id="delivery" aria-labelledby="delivery-title">
+      <h2 id="delivery-title">8. 进度安排与备选方案</h2>
+      <p>按原报告的 16 周作工作量估算，以下为相对周次。正式排期取决于实际平台、可用算力与学校要求。</p>
+      <div class="table-wrap">
+        <table>
+          <caption>16 周实施计划</caption>
+          <thead><tr><th scope="col">周次</th><th scope="col">主要工作</th><th scope="col">验收内容</th></tr></thead>
+          <tbody>
+            <tr><td>1–2</td><td>运行 Waffle 示例，固定地图和初始位姿，设置两个站点。记录定位、路径、接触与速度。</td><td>同一任务可重复启动。至少一次正确停靠和一次人为设置的错误被评测器识别。</td></tr>
+            <tr><td>3–5</td><td>部署 A、B 两组和独立停障，加入窄道、横穿脚本、场景复位以及故障注入。</td><td>确认三个速度档都能到达并转弯。完成断流、取消与无指令停车验证，逐次记录可复查。</td></tr>
+            <tr><td>6–8</td><td>接入模型、规则解析与地点表。用开发句验证校验器。测 2,000 步采样耗时。</td><td>展示合法多站指令、歧义澄清、无路拒绝。第 8 周依基线稳定性和训练预算确定研究范围。</td></tr>
+            <tr><td>9–11</td><td>训练 PPO，做验证集选档与权重选择。检查是否长期停在最低档。</td><td>保存训练曲线、验证表、选型依据与可加载模型。若无收益，保留负结果。</td></tr>
+            <tr><td>12–14</td><td>冻结配置，完成 L、N、E 三轮评测，核对配对结果和失败回放。</td><td>能从场景编号重建单次记录。训练集、验证集、测试集和真机数据分开。</td></tr>
+            <tr><td>15–16</td><td>完成论文、答辩演示和复试材料。</td><td>一张系统图、三张结果表、一段按序到达演示和一段失败分析，标明自研与复用部分。</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>降级条件。</strong> 若导航基线仍不稳定，先修定位、时钟与停障。若基线稳定但训练预算不足，保留 A、B 和语言校验消融，把题目收为《基于大模型任务分解与可达性校验的室内移动机器人多目标导航研究》。若正式任务书要求强化学习，保留小规模仿真对照并说明局限，调整题目前与指导教师核对。</p>
+      <p>已有的<a href="../research/graduation-project-research.html#sec-7">复试问题清单</a>可继续使用。回答局部策略动作时，应以实际实现为准。本方案里动作是限速档位，线速度和角速度仍由 DWB 产生。</p>
+    </section>
+    </main>
+    <footer class="site-footer">
+      <a href="../index.html">← 返回主页</a>
+      <a href="#top">返回顶部 ↑</a>
+    </footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>项目文档约束 | 毕业设计项目</title>
+  <link rel="stylesheet" href="document.css?v=20261230-4">
+  <script defer src="reading.js?v=20261230-4"></script>
+</head>
+<body id="top" class="reader">
+  <a class="skip-link" href="#main">跳到正文</a>
+  <div class="site-bar">
+    <div class="site-bar-inner">
+      <span class="brand">
+        <svg aria-hidden="true" width="30" height="30" viewBox="0 0 32 32">
+          <rect width="32" height="32" rx="9" fill="currentColor"/>
+          <path d="M7 24V9l17 14V8" stroke="white" stroke-width="2.7" fill="none" stroke-linejoin="round"/>
+          <circle cx="7" cy="24" r="2.6" fill="#f3d2c4"/><circle cx="24" cy="8" r="2.6" fill="white"/>
+        </svg>Navmind
+      </span><span class="current-doc">约束 · 文档规范</span>
+      <nav aria-label="文档导航">
+        <ul class="site-nav">
+          <li><a href="../index.html"><span aria-hidden="true">←</span> 返回主页</a></li>
+        </ul>
+      </nav>
+      <button class="menu-button" type="button" aria-expanded="false" aria-controls="chapters">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M7 5h11M7 10h11M7 15h11M2 5h1M2 10h1M2 15h1"/></svg>章节
+      </button>
+    </div>
+  </div>
+  <div class="doc-layout">
+    <header class="site-header">
+      <p class="kicker">毕业设计项目 · 基本约束</p>
+      <h1>项目文档约束</h1>
+      <p class="lead">本页规定文档存放、命名、HTML 结构、目录层次和共用阅读样式。新增或修订文档时，按文末清单逐项检查，并直接套用现行页面骨架。</p>
+      <dl class="doc-meta">
+        <div>
+          <dt>生效日期</dt>
+          <dd><time datetime="2026-12-24">2026年12月24日</time>（上海时间）</dd>
+        </div>
+        <div>
+          <dt>适用范围</dt>
+          <dd>本项目全部文档，以及后续使用的任何编写工具</dd>
+        </div>
+        <div>
+          <dt>共用样式</dt>
+          <dd><a href="document.css">document.css</a></dd>
+        </div>
+        <div>
+          <dt>阅读主题</dt>
+          <dd>claude 暖色长文阅读，已按中文字体和链接对比度调整</dd>
+        </div>
+        <div><dt>版式修订</dt><dd><time datetime="2026-12-30">2026年12月30日</time>（上海时间）</dd></div>
+      </dl>
+    </header>
+    <nav class="toc" id="chapters" aria-label="本页目录">
+      <p><strong>本页目录</strong></p>
+      <ol>
+        <li><a href="#purpose">目的</a></li>
+        <li><a href="#rules">强制规则</a></li>
+        <li><a href="#layout">目录布局</a>
+          <ol>
+            <li><a href="#layout-tree">现行目录树</a></li>
+            <li><a href="#layout-home">主页目录层次</a></li>
+          </ol>
+        </li>
+        <li><a href="#naming">文件命名</a></li>
+        <li><a href="#template">HTML 文档模板要求</a></li>
+        <li><a href="#typography">排版与阅读规则</a>
+          <ol>
+            <li><a href="#type-theme">阅读主题</a></li>
+            <li><a href="#type-width">阅读版心</a></li>
+            <li><a href="#type-table">表格</a></li>
+            <li><a href="#type-link">链接、代码和引用</a></li>
+            <li><a href="#type-print">屏幕与打印</a></li>
+          </ol>
+        </li>
+        <li><a href="#archive">归档规则</a>
+          <ol>
+            <li><a href="#archive-when">何时归档</a></li>
+            <li><a href="#archive-path">归档路径</a></li>
+            <li><a href="#archive-keep">不得删除的内容</a></li>
+          </ol>
+        </li>
+        <li><a href="#checklist">新增文档检查清单</a></li>
+      </ol>
+      <a class="to-top" href="#top">返回顶部 ↑</a>
+    </nav>
+    <main id="main" tabindex="-1">
+    <section id="purpose" aria-labelledby="purpose-title">
+      <h2 id="purpose-title">1. 目的</h2>
+      <p>本页规定毕业设计项目的文档存放、命名、格式、目录层次和阅读排版。目标是让文档始终可查找、可对照、可交接，并且打开后能直接阅读。后续即使改用其他人工智能工具或人工编写，也按同一套规则继续，避免文档散落、文件名混乱、格式互不兼容，以及表格错位、标题竖排这类版式故障。</p>
+      <p>本页本身也是项目文档，使用 HTML 编写，并引用共用样式表 <a href="document.css">document.css</a>。新增文档必须复用现行主页、内页骨架和共用样式，不得另起一套页面外观。</p>
+    </section>
+
+    <section id="rules" aria-labelledby="rules-title">
+      <h2 id="rules-title">2. 强制规则</h2>
+      <ol>
+        <li><strong>文档归档，不散落。</strong> 项目文档只放在 <code>docs/</code> 及其约定子目录中。工作区根目录、聊天记录、临时文件夹都不是文档存放位置。</li>
+        <li><strong>命名保持一致。</strong> 目录名和文件名使用小写英文、数字和连字符，见第 4 节。同一类文档使用同一命名模式。</li>
+        <li><strong>项目文档统一使用 HTML。</strong> 现行项目文档一律写成 HTML。新增、改写、摘录项目说明、报告、计划、纪要时，都使用本页规定的 HTML 模板，不使用 Markdown。</li>
+        <li><strong>共用一份样式表。</strong> 每份项目 HTML 文档必须通过相对路径引用 <code>docs/conventions/document.css</code>。不为单份文档另写一套互不兼容的样式文件，也不在页面里写大段行内样式。</li>
+        <li><strong>中文正文。</strong> 面向本项目的说明、报告和目录使用中文。专有名词、网址、代码标识可保留原文。</li>
+        <li><strong>相对链接。</strong> 项目内部链接使用相对路径，保证整份 <code>docs/</code> 目录拷贝后仍可打开。</li>
+        <li><strong>先归档再替换。</strong> 现行文档被新版本取代时，先把旧文件移入 <code>docs/archive/</code>，再更新目录页链接。现行目录中只保留当前有效的 HTML 文档。</li>
+        <li><strong>排版服从共用样式。</strong> 页面结构、表格包裹、元信息写法和链接文字必须符合第 5 节和第 6 节。不得为了迁就旧样式而把表格改成块级元素。</li>
+        <li><strong>目录层次与主页一致。</strong> 新文档必须归入第 3 节的既有目录，并在 <a href="../index.html">文档主页</a> 对应分组中增加入口。顶栏路径写成“目录中文名 · 文档短名”。</li>
+      </ol>
+      <p class="note">历史 Markdown 文件若需保留，只能作为归档副本放在 <code>docs/archive/</code>，文件名带归档日期。归档副本不是现行文档，目录页的“现行文档”列表不得把它当作当前报告入口。设计规范收藏库中的 <code>DESIGN.md</code> 只作为样式依据，不作为项目文档放入 <code>docs/</code>。</p>
+    </section>
+
+    <section id="layout" aria-labelledby="layout-title">
+      <h2 id="layout-title">3. 目录布局</h2>
+      <p>项目文档根目录为 <code>docs/</code>。主页按同一层次列出入口，新增文档先对号入座，再补链接。</p>
+      <h3 id="layout-tree">3.1 现行目录树</h3>
+      <div class="table-wrap">
+        <table>
+          <caption>文档目录约定</caption>
+          <thead>
+            <tr>
+              <th scope="col">路径</th>
+              <th scope="col">主页分组</th>
+              <th scope="col">用途</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>docs/index.html</code></td>
+              <td>文档主页</td>
+              <td>唯一入口。按目录分组列出约束页、现行交付物和归档入口。</td>
+            </tr>
+            <tr>
+              <td><code>docs/conventions/</code></td>
+              <td>约束与规范</td>
+              <td>约束与共用资源。含本页 <code>index.html</code>、<code>document.css</code> 和阅读辅助脚本 <code>reading.js</code>。</td>
+            </tr>
+            <tr>
+              <td><code>docs/research/</code></td>
+              <td>调研</td>
+              <td>调研报告、文献整理、公开信息核对。</td>
+            </tr>
+            <tr>
+              <td><code>docs/plans/</code></td>
+              <td>方案</td>
+              <td>方案、进度计划、实验设计、架构图示。</td>
+            </tr>
+            <tr>
+              <td><code>docs/notes/</code></td>
+              <td>笔记</td>
+              <td>会议纪要、复试准备笔记、实验记录摘要。有该类文档时再创建，并在主页新增同名分组。</td>
+            </tr>
+            <tr>
+              <td><code>docs/media/</code></td>
+              <td>不单独列出</td>
+              <td>文档引用的图片、示意图、演示截图。有该类文件时再创建。</td>
+            </tr>
+            <tr>
+              <td><code>docs/archive/</code></td>
+              <td>历史版本</td>
+              <td>被取代或停用的旧文档。只归档，不作为现行入口。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <h3 id="layout-home">3.2 主页目录层次</h3>
+      <p>主页从上到下固定为：项目介绍、文档目录、文档管理。文档目录按上表分组，组名与文件夹对应，组内按阅读顺序列出文件。现行分组顺序为：约束与规范、调研、方案。以后若启用 <code>notes/</code>，插在方案之后、文档管理之前。</p>
+      <p>新增一类文档时，先放入上表已有目录。确需新目录时，使用小写英文短名，并同步改本页和文档主页。禁止把项目文档直接丢在 <code>docs/</code> 根目录，总目录 <code>index.html</code> 除外。</p>
+    </section>
+
+    <section id="naming" aria-labelledby="naming-title">
+      <h2 id="naming-title">4. 文件命名</h2>
+      <ul>
+        <li>目录名、文件名使用小写英文字母、数字和连字符 <code>-</code>。不用空格、下划线、中文文件名或大小写混用。</li>
+        <li>现行 HTML 文档扩展名为 <code>.html</code>。共用样式表固定为 <code>document.css</code>。</li>
+        <li>各目录的入口页使用 <code>index.html</code>。</li>
+        <li>主题文档使用能看出内容的短名，例如 <code>graduation-project-research.html</code>。</li>
+        <li>同一主题只保留一份现行文件。修订时覆盖现行 HTML，旧稿按归档规则改名后移走。</li>
+        <li>归档文件名格式为 <code>YYYY-MM-DD-原主题名.原扩展名</code>。同一天多次归档时，写成 <code>YYYY-MM-DD-HHMM-原主题名.原扩展名</code>。日期取归档当天的上海日期。若原文件名会冲突，例如两份 <code>index.html</code>，则写成 <code>YYYY-MM-DD-目录名-原文件名</code>，例如 <code>2026-12-24-docs-index.html</code>。</li>
+        <li>图片等媒体文件同样使用小写英文短名，例如 <code>nav-architecture.png</code>，放在 <code>docs/media/</code>。</li>
+      </ul>
+      <div class="table-wrap">
+        <table>
+          <caption>命名示例</caption>
+          <thead>
+            <tr>
+              <th scope="col">正确</th>
+              <th scope="col">不正确</th>
+              <th scope="col">原因</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>research/graduation-project-research.html</code></td>
+              <td><code>调研报告.md</code></td>
+              <td>现行文档须为 HTML，文件名须为小写英文短名，且不能放在 <code>docs/</code> 根目录。</td>
+            </tr>
+            <tr>
+              <td><code>archive/2026-12-24-graduation-project-research.html</code></td>
+              <td><code>old-report.html</code></td>
+              <td>归档文件须带日期前缀，并放入 <code>docs/archive/</code>。</td>
+            </tr>
+            <tr>
+              <td><code>conventions/document.css</code></td>
+              <td><code>style1.css</code>、<code>report.css</code></td>
+              <td>全项目共用一份样式表，路径固定。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="template" aria-labelledby="template-title">
+      <h2 id="template-title">5. HTML 文档模板要求</h2>
+      <p>每份现行项目文档都是完整 HTML 页面，并满足下列要求。新文档直接复制一份现行内页，再改标题、路径和正文，不要从空白页重排结构。</p>
+      <ol>
+        <li><strong>语言。</strong> 根元素写 <code>lang="zh-CN"</code>。</li>
+        <li><strong>字符集。</strong> 在 <code>head</code> 中声明 <code>&lt;meta charset="UTF-8"&gt;</code>，文件以 UTF-8 保存。</li>
+        <li><strong>标题。</strong> <code>&lt;title&gt;</code> 写清文档名，格式为“文档名 | 毕业设计项目”。页面内用唯一的 <code>&lt;h1&gt;</code> 作为文档标题。</li>
+        <li><strong>共用样式。</strong> 用 <code>&lt;link rel="stylesheet" href="…"&gt;</code> 引用 <code>document.css</code>，并用同一版本查询串。相对路径按文档所在目录计算：
+          <ul>
+            <li><code>docs/index.html</code> 使用 <code>conventions/document.css</code></li>
+            <li><code>docs/conventions/index.html</code> 使用 <code>document.css</code></li>
+            <li><code>docs/research/</code>、<code>docs/plans/</code>、<code>docs/notes/</code> 中的页面使用 <code>../conventions/document.css</code></li>
+            <li><code>docs/archive/</code> 中的归档页保持归档当时的相对路径，不作为现行入口</li>
+          </ul>
+        </li>
+        <li><strong>页头结构。</strong> 使用吸顶导航条 <code>.site-bar</code>，内含项目名称、路径短名和文档导航。内页路径短名写成“调研 · 选题调研”这种“分组 · 文档”格式。标题区放在 <code>header.site-header</code> 中，依次为眉题、主标题、可选导语和元信息。</li>
+        <li><strong>标题层级。</strong> 使用 <code>h1</code> 至 <code>h4</code>，按层级递进，不跳级充样式。章节用 <code>section</code> 包裹，并给主要章节稳定的 <code>id</code>。需要进入本页目录的 <code>h3</code> 也要有 <code>id</code>。</li>
+        <li><strong>本页目录。</strong> 长文档提供 <code>nav.toc#chapters</code>。一级列出全部 <code>h2</code>。某一章有两个及以上需要跳转的 <code>h3</code> 时，在该章条目下嵌套二级列表。问答清单可另用正文中的 <code>.jump-list</code>，不必全部塞进侧栏。</li>
+        <li><strong>元信息。</strong> 日期、读者、适用范围等写入 <code>dl.doc-meta</code>。每一组用 <code>div</code> 包住一对 <code>dt</code> 和 <code>dd</code>，不要把多组元信息挤在同一行里顺排。</li>
+        <li><strong>表格。</strong> 对照信息使用 <code>table</code>，包含 <code>caption</code>、<code>thead</code>、<code>tbody</code>，表头单元格使用 <code>th</code> 并设置 <code>scope</code>。每张表外包一层 <code>div.table-wrap</code>，供窄屏横向滚动。</li>
+        <li><strong>来源链接。</strong> 引用外部资料时写成可点击的 <code>&lt;a href="https://…"&gt;</code>。正文和表格中的链接文字要能说明来源，例如“学院首页”“李潇教师页”，不要把整段网址当作默认链接文字。完整网址集中放在文末来源列表。</li>
+        <li><strong>日期。</strong> 文档须标明编写或修订日期，使用 <code>&lt;time datetime="YYYY-MM-DD"&gt;</code>，并注明上海时间。日期与文件内容同时更新。</li>
+        <li><strong>语义结构。</strong> 使用 <code>header</code>、<code>nav</code>、<code>main</code>、<code>footer</code>。子页导航提供返回 <a href="../index.html">文档主页</a> 的链接。</li>
+        <li><strong>视口。</strong> 声明 <code>&lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;</code>，便于在不同屏幕阅读。</li>
+      </ol>
+      <p>以下是最小静态骨架。新增长文档时复制<a href="../plans/navigation-architecture.html">技术方案</a>的顶栏、<code>.doc-layout</code>、目录与页脚，按所在目录调整链接。引用与样式表同目录的 <code>reading.js</code> 可启用章节定位、章节菜单和逐行阅读。文档总目录是唯一主页。新增页面时在主页对应分组添加入口，子页顶栏统一提供“返回主页”和章节导航。</p>
+      <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="zh-CN"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;文档名 | 毕业设计项目&lt;/title&gt;
+  &lt;link rel="stylesheet" href="../conventions/document.css?v=20261230-4"&gt;
+  &lt;script defer src="../conventions/reading.js?v=20261230-4"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body id="top" class="reader"&gt;
+  &lt;a class="skip-link" href="#main"&gt;跳到正文&lt;/a&gt;
+  &lt;div class="site-bar"&gt;
+    &lt;div class="site-bar-inner"&gt;
+      &lt;span class="brand"&gt;Navmind&lt;/span&gt;
+      &lt;span class="current-doc"&gt;方案 · 文档短名&lt;/span&gt;
+      &lt;nav aria-label="文档导航"&gt;
+        &lt;ul class="site-nav"&gt;&lt;li&gt;&lt;a href="../index.html"&gt;返回主页&lt;/a&gt;&lt;/li&gt;&lt;/ul&gt;
+      &lt;/nav&gt;
+      &lt;button class="menu-button" aria-controls="chapters" aria-expanded="false"&gt;章节&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="doc-layout"&gt;
+    &lt;header class="site-header"&gt;
+      &lt;p class="kicker"&gt;文档类型&lt;/p&gt;
+      &lt;h1&gt;文档标题&lt;/h1&gt;
+      &lt;p class="lead"&gt;简要说明研究对象和方法。&lt;/p&gt;
+      &lt;dl class="doc-meta"&gt;
+        &lt;div&gt;
+          &lt;dt&gt;修订日期&lt;/dt&gt;
+          &lt;dd&gt;&lt;time datetime="2026-12-30"&gt;2026年12月30日&lt;/time&gt;（上海时间）&lt;/dd&gt;
+        &lt;/div&gt;
+      &lt;/dl&gt;
+    &lt;/header&gt;
+    &lt;nav id="chapters" class="toc" aria-label="本页目录"&gt;
+      &lt;p&gt;&lt;strong&gt;本页目录&lt;/strong&gt;&lt;/p&gt;
+      &lt;ol&gt;
+        &lt;li&gt;&lt;a href="#intro"&gt;研究背景&lt;/a&gt;
+          &lt;ol&gt;&lt;li&gt;&lt;a href="#intro-scope"&gt;范围&lt;/a&gt;&lt;/li&gt;&lt;/ol&gt;
+        &lt;/li&gt;
+      &lt;/ol&gt;
+    &lt;/nav&gt;
+    &lt;main id="main" tabindex="-1"&gt;
+      &lt;section id="intro" aria-labelledby="intro-title"&gt;
+        &lt;h2 id="intro-title"&gt;1. 研究背景&lt;/h2&gt;
+        &lt;h3 id="intro-scope"&gt;1.1 范围&lt;/h3&gt;
+        &lt;p&gt;正文。&lt;/p&gt;
+        &lt;div class="table-wrap"&gt;
+          &lt;table&gt;
+            &lt;caption&gt;实验设置&lt;/caption&gt;
+            &lt;thead&gt;&lt;tr&gt;&lt;th scope="col"&gt;项目&lt;/th&gt;&lt;th scope="col"&gt;说明&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+            &lt;tbody&gt;&lt;tr&gt;&lt;td&gt;环境&lt;/td&gt;&lt;td&gt;室内&lt;/td&gt;&lt;/tr&gt;&lt;/tbody&gt;
+          &lt;/table&gt;
+        &lt;/div&gt;
+      &lt;/section&gt;
+    &lt;/main&gt;
+    &lt;footer class="site-footer"&gt;&lt;a href="#top"&gt;返回顶部 ↑&lt;/a&gt;&lt;/footer&gt;
+  &lt;/div&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+    </section>
+
+    <section id="typography" aria-labelledby="typography-title">
+      <h2 id="typography-title">6. 排版与阅读规则</h2>
+      <p>共用样式表负责落实这些规则。新增或改写文档时，按下面的结构和禁令编写，不要另起一套页面样式。</p>
+      <h3 id="type-theme">6.1 阅读主题</h3>
+      <ul>
+        <li>文档阅读主题采用本地 Design 收藏库中的 <code>claude</code> 规范：暖奶油画布、珊瑚点缀、衬线标题。该规范对应学习、复试、知识整理和长文阅读页。</li>
+        <li>页面画布使用 <code>#faf9f5</code>，正文使用 <code>#3d3d3a</code>，标题使用 <code>#141413</code>。卡片和浅底使用 <code>#efe9de</code>、<code>#f5f0e8</code>。分隔线使用 <code>#e6dfd8</code>。</li>
+        <li>强调色使用珊瑚。正文链接使用更深的 <code>#a9583e</code>，保证对比度。代码块使用深色底 <code>#181715</code>。</li>
+        <li>不使用 Claude 或 Anthropic 的商标、标识和品牌文案。项目名称仍为 Navmind。</li>
+        <li>中文标题使用宋体类衬线字体，正文、导航、表格和页脚使用黑体类无衬线字体。不依赖未授权的 Copernicus、StyreneB 字体文件。</li>
+        <li>中文长文行高保持约 <code>1.8</code>，正文约 <code>17px</code>。标题字重保持常规，靠字号和衬线体现层次。</li>
+      </ul>
+      <h3 id="type-width">6.2 阅读版心</h3>
+      <ul>
+        <li>页面内容最大宽度约 <code>72rem</code>，保证调研报告中的多列表格能横向展开。</li>
+        <li>标题、章节锚点预留吸顶导航高度，避免跳转后标题被挡住。</li>
+        <li>长文档提供本页目录。宽屏目录位于正文左侧。窄屏用顶栏的“章节”展开目录，脚本关闭时保留文内目录。</li>
+        <li>圆角层级保持一致：行内代码 4px，按钮和提示 8px，表格、图示和主页分组 12px。</li>
+      </ul>
+      <h3 id="type-table">6.3 表格</h3>
+      <ul>
+        <li>表格保持原生表格布局。窄屏可从原表生成逐行阅读视图，保留切回表格的入口。禁止把 <code>table</code> 设为 <code>display: block</code>，也禁止把 <code>thead</code>、<code>tbody</code>、<code>tr</code> 再强制改回表格显示。这种写法会让表题按单字竖排。</li>
+        <li>表题必须横向通栏显示，放在表格上方，不得挤进某一列。</li>
+        <li>列宽按内容分配，不强制各列等宽。</li>
+        <li>窄屏通过 <code>.table-wrap</code> 横向滚动，不把整页撑出横向滚动条。</li>
+        <li>单元格允许长词换行，但不把中文句子拆成难以阅读的碎片。</li>
+      </ul>
+      <h3 id="type-link">6.4 链接、代码和引用</h3>
+      <ul>
+        <li>已访问链接与未访问链接保持同一颜色，避免长文中出现大片异色干扰阅读。</li>
+        <li>行内代码可以换行；代码块保持原有空白，并允许横向滚动。</li>
+        <li>框图、流程和 HTML 骨架放在 <code>pre</code> 中，不靠空格拉伸页面宽度。</li>
+        <li>架构图、模块关系图和数据流图使用 <code>figure.diagram</code> 包裹内联 SVG，并写 <code>figcaption</code>。图中文字使用无衬线字体。窄屏通过横向滚动阅读，不把图内文字缩到无法辨认。图示配色与共用样式中的图例一致，内容必须与对应方案文档一致。</li>
+        <li>引用块用于答辩口径、定义或需要单独强调的原句。</li>
+      </ul>
+      <h3 id="type-print">6.5 屏幕与打印</h3>
+      <ul>
+        <li>键盘焦点必须可见。</li>
+        <li>尊重系统的减少动态效果设置。</li>
+        <li>打印时隐藏导航条，正文改为白底，外部链接可附带网址。</li>
+      </ul>
+      <p class="note">若打开页面后出现表题竖排、元信息挤成一段、表格列被网址撑破，先核对本节和共用样式表，再改具体文档。</p>
+    </section>
+
+    <section id="archive" aria-labelledby="archive-title">
+      <h2 id="archive-title">7. 归档规则</h2>
+      <h3 id="archive-when">7.1 何时归档</h3>
+      <ul>
+        <li>现行文档被改写、合并或替换时，旧版本先归档。</li>
+        <li>格式从旧格式转为 HTML 时，转换完成后把旧文件归档，现行入口改为 HTML。</li>
+        <li>文档停止使用但仍有核对价值时，移入归档，并从现行目录列表中撤下主链接。</li>
+        <li>误放在 <code>docs/</code> 根目录或其他散落位置的文档，整理进约定目录；若已被取代，则直接归档。</li>
+        <li>共用样式表或阅读脚本被整体替换时，旧文件一并归档，现行路径仍固定为 <code>docs/conventions/document.css</code> 与 <code>docs/conventions/reading.js</code>。</li>
+      </ul>
+      <h3 id="archive-path">7.2 归档路径</h3>
+      <p>归档目录固定为 <code>docs/archive/</code>。归档文件保留原扩展名，并加上归档日期前缀。归档后更新 <a href="../index.html">文档总目录</a>，使现行链接指向新的 HTML 文件，归档区可保留旧文件的查阅链接。</p>
+      <h3 id="archive-keep">7.3 不得删除的内容</h3>
+      <ul>
+        <li>不得删除 <code>docs/conventions/index.html</code> 与 <code>docs/conventions/document.css</code>。约束页和共用样式是后续工具继续工作的依据。</li>
+        <li>不得删除 <code>docs/index.html</code>。总目录是查找文档的入口。</li>
+        <li>不得删除仍被现行文档引用的来源记录、数据表和媒体文件。若不再引用，先改文档，再决定是否归档该附件。</li>
+        <li>不得为了“看起来干净”而清空 <code>docs/archive/</code>。归档文件用于追溯旧稿和格式转换前的原文。</li>
+        <li>不得在未归档的情况下覆盖或丢掉仍可能被核对的旧报告。</li>
+      </ul>
+    </section>
+
+    <section id="checklist" aria-labelledby="checklist-title">
+      <h2 id="checklist-title">8. 新增文档前检查清单</h2>
+      <p>任何工具或作者在新增、改写项目文档前，按下列各项逐条确认。有一项未满足，就先补齐再提交文档。</p>
+      <ol class="checklist">
+        <li>已阅读本约束页，并确认本次产出属于项目文档。</li>
+        <li>文件将写入 <code>docs/</code> 下的约定子目录，不会散落在根目录或临时位置。</li>
+        <li>文件名符合第 4 节：小写英文短名，现行文档为 <code>.html</code>。</li>
+        <li>文档是完整 HTML，含 <code>lang="zh-CN"</code>、UTF-8、<code>title</code>、日期和共用样式表。</li>
+        <li>样式表相对路径正确，页面打开后能套用 <code>document.css</code>，版本查询串与现行页面一致。</li>
+        <li>已复制现行内页骨架：吸顶导航、路径短名、主标题、分组元信息、本页目录和页脚。</li>
+        <li>标题层级、嵌套目录、表格、来源链接符合第 5 节。</li>
+        <li>每张表都包在 <code>.table-wrap</code> 中，表题横向可读，列宽没有被强制均分。</li>
+        <li>正文和表格链接使用可读名称，完整网址放在来源列表或打印样式中。</li>
+        <li>内部链接为相对路径，并能从 <a href="../index.html">文档总目录</a> 对应分组到达该文档。</li>
+        <li>顶栏路径短名与主页分组一致，例如“调研 · 文献调研”。</li>
+        <li>若替换旧文档，旧文件已按归档规则移入 <code>docs/archive/</code>。</li>
+        <li>总目录已更新，现行列表只指向当前有效的 HTML 文档。</li>
+        <li>未把 Markdown 或其他格式当作新的现行项目文档。</li>
+        <li>未另写页面样式，也未改用其他阅读主题。</li>
+      </ol>
+    </section>
+    </main>
+    <footer class="site-footer">
+      <a href="../index.html">← 返回主页</a>
+      <a href="#top">返回顶部 ↑</a>
+    </footer>
+  </div>
+</body>
+</html>
